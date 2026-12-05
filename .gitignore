@@ -1,6 +1,0 @@
-.DS_Store
-# Zola build output
-public/
-
-# Sass cache
-.sass-cache/
