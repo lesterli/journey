@@ -1,0 +1,69 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { issues, latest, issueTitle, dateLabel } from "../lib/content";
+const archive = issues.slice(1);
+---
+
+<Layout
+  title="智能体工程周刊"
+  description="每周五，分享智能体工程实践，发现值得尝试的产品和开源项目。"
+>
+  <section class="hero wrap">
+    <h1>智能体工程周刊</h1>
+    <p class="hero-copy">
+      每周五，分享智能体工程实践，发现值得尝试的产品和开源项目。
+    </p>
+  </section>
+  <section class="edition wrap" aria-labelledby="latest-title">
+    <div class="edition-meta">
+      <span>最新一期</span>
+      <strong>#{latest.id}</strong>
+      <time datetime={latest.published}>{dateLabel(latest.published)}</time>
+    </div>
+    <div class="edition-content">
+      <h2 id="latest-title">
+        <a href={latest.url}>{issueTitle(latest)}</a>
+      </h2>
+      <p>{latest.description}</p>
+    </div>
+  </section>
+  <section class="contents wrap" aria-labelledby="contents-title">
+    <div class="section-heading">
+      <h2 id="contents-title">本期选读</h2>
+    </div>
+    <div class="entry-grid">
+      {latest.entries.map((entry) => (
+        <article>
+          <div class="eyebrow">{entry.section}</div>
+          <h3>
+            <a href={entry.url}>{entry.title.replace(/^\d+\.\s*/, "")}</a>
+          </h3>
+          <p>
+            {entry.markdown
+              .split("\n\n")
+              .find((p) => p.length > 65)
+              ?.replace(/\*\*/g, "")}
+          </p>
+          <a class="read-entry" href={entry.sources[0].url}>
+            阅读原文 <span aria-hidden="true">↗</span>
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+  {archive.length > 0 && (
+    <section id="issues" class="archive wrap">
+      <div class="section-heading">
+        <h2>往期归档</h2>
+      </div>
+      {archive.map((issue) => (
+        <a class="archive-row" href={issue.url}>
+          <span>#{issue.id}</span>
+          <strong>{issueTitle(issue)}</strong>
+          <time datetime={issue.published}>{dateLabel(issue.published)}</time>
+          <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </section>
+  )}
+</Layout>

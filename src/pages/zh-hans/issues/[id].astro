@@ -1,0 +1,44 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import ContentsList from "../../../components/ContentsList.astro";
+import { issues, issueBody, issueTitle, dateLabel } from "../../../lib/content";
+export function getStaticPaths() {
+  return issues.map((issue) => ({
+    params: { id: issue.id },
+    props: { issue },
+  }));
+}
+const { issue } = Astro.props;
+---
+
+<Layout
+  title={"智能体工程周刊 #" + issue.id + " " + issueTitle(issue)}
+  description={issue.description}
+  markdown={"/zh-hans/issues/" + issue.id + ".md"}
+  json={"/zh-hans/issues/" + issue.id + ".json"}
+>
+  <div class="issue-head wrap">
+    <a class="back" href="/agentic-engineering/">
+      ← 返回周刊
+    </a>
+    <div class="eyebrow">
+      第 {issue.id} 期 <span>{dateLabel(issue.published)}</span>
+    </div>
+    <h1>{issueTitle(issue)}</h1>
+  </div>
+  <div class="reading-layout wrap">
+    <aside aria-label="本期目录">
+      <div class="toc">
+        <div class="toc-desktop">
+          <strong>本期目录</strong>
+          <ContentsList entries={issue.entries} />
+        </div>
+        <details class="toc-mobile">
+          <summary>本期目录</summary>
+          <ContentsList entries={issue.entries} />
+        </details>
+      </div>
+    </aside>
+    <article class="prose" set:html={issueBody(issue)} />
+  </div>
+</Layout>

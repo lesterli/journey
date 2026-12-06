@@ -1,0 +1,31 @@
+{
+  "name": "agentic-engineering-weekly",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lesterli/journey.git"
+  },
+  "type": "module",
+  "dependencies": {
+    "astro": "7.4.14",
+    "marked": "18.4.0",
+    "zod": "4.6.7"
+  },
+  "private": true,
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/node": "26.6.11",
+    "prettier": "3.10.2",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "6.0.3"
+  }
+}
