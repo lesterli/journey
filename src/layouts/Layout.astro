@@ -2,16 +2,11 @@
 import "../styles/global.css";
 interface Props {
   title: string;
-  description?: string;
+  description: string;
   markdown?: string;
   json?: string;
 }
-const {
-  title,
-  description = "Lester 的个人站点，分享工程实践、技术探索与学习笔记。",
-  markdown,
-  json = "/zh-hans/entries.json",
-} = Astro.props;
+const { title, description, markdown, json } = Astro.props;
 const path = Astro.url.pathname;
 const weekly =
   path.startsWith("/agentic-engineering") || path.startsWith("/zh-hans/");
@@ -33,12 +28,14 @@ const weekly =
       href="/zh-hans/atom.xml"
     />
     {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
-    <link
-      rel="alternate"
-      type="application/json"
-      href={json}
-      title="智能体工程周刊数据"
-    />
+    {json && (
+      <link
+        rel="alternate"
+        type="application/json"
+        href={json}
+        title="智能体工程周刊数据"
+      />
+    )}
     <meta name="color-scheme" content="light" />
   </head>
   <body>

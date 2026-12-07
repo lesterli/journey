@@ -9,6 +9,7 @@ const entry = z.object({
   kind: z.enum(["engineering", "evaluation", "embodied", "product", "reading"]),
   title: z.string(),
   section: z.string(),
+  description: z.string().trim().min(1).optional(),
   markdown: z.string(),
   sources: z.array(source).min(1),
   open_source: z.boolean().nullable(),

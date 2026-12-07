@@ -16,9 +16,17 @@ const sourceDate = firstParagraph.match(
   /^[^\n]+ · (\d{1,2} 月 \d{1,2} 日(?:、\d{1,2} 月 \d{1,2} 日)*)(?: · [^\n]+)?$/,
 )?.[1];
 const markdown = sourceDate ? paragraphs.join("\n\n") : entry.markdown;
+// Older Braid exports have no dedicated description. Use the opening prose.
+const opening = markdown.split("\n\n").find((paragraph) => paragraph.trim());
+const description =
+  entry.description ??
+  (opening || title)
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/<[^>]+>|\*\*|`/g, "")
+    .trim();
 ---
 
-<Layout title={title}>
+<Layout title={title} description={description}>
   <div class="entry-page wrap">
     <a class="back" href={issue.url + "#" + entry.id}>
       ← 第 {issue.id} 期
