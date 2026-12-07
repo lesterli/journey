@@ -2,10 +2,14 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
-if (args.length > 1 || (args.length === 1 && args[0] !== "--dry-run")) {
-  throw new Error("Usage: node scripts/deploy.mjs [--dry-run]");
+if (
+  new Set(args).size !== args.length ||
+  args.some((arg) => arg !== "--preview" && arg !== "--dry-run")
+) {
+  throw new Error("Usage: node scripts/deploy.mjs [--preview] [--dry-run]");
 }
-const dryRun = args[0] === "--dry-run";
+const dryRun = args.includes("--dry-run");
+const preview = args.includes("--preview");
 
 // Local validation may use Astro's localhost default; publication needs its final origin.
 if (!dryRun || process.env.SITE_URL) {
@@ -49,7 +53,7 @@ run("npm", ["run", "check"]);
 run("npm", ["run", "build"]);
 run(process.execPath, [
   fileURLToPath(new URL("../node_modules/cf/bin/cf", import.meta.url)),
-  "deploy",
+  ...(preview ? ["previews", "deploy"] : ["deploy"]),
   "./dist",
   ...(dryRun ? ["--dry-run"] : []),
 ]);
