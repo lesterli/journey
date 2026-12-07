@@ -2,14 +2,32 @@
 import "../styles/global.css";
 interface Props {
   title: string;
+  standaloneTitle?: boolean;
   description: string;
   markdown?: string;
   json?: string;
   article?: boolean;
 }
-const { title, description, markdown, json } = Astro.props;
+const {
+  title,
+  description,
+  markdown,
+  json,
+  standaloneTitle = false,
+} = Astro.props;
+const siteName = "Lester’s Journey";
 const path = Astro.url.pathname;
+const isHome = path === "/";
 const canonical = new URL(path, Astro.site);
+const shareTitle = isHome ? `${siteName} · ${title}` : title;
+const pageTitle =
+  isHome || standaloneTitle ? shareTitle : `${title} · ${siteName}`;
+const website = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: siteName,
+  url: new URL("/", Astro.site).href,
+};
 const shareImage = new URL("/journey-share.jpg", Astro.site);
 const weekly =
   path.startsWith("/agentic-engineering") || path.startsWith("/zh-hans/");
@@ -20,7 +38,8 @@ const weekly =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>{title} · Lester’s Journey</title>
+    <title>{pageTitle}</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="describedby" href="/llms.txt" type="text/plain" />
@@ -39,12 +58,12 @@ const weekly =
         title="智能体工程周刊数据"
       />
     )}
-    <meta property="og:site_name" content="Lester’s Journey" />
+    <meta property="og:site_name" content={siteName} />
     <meta
       property="og:type"
       content={Astro.props.article ? "article" : "website"}
     />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={shareTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
     <meta property="og:image" content={shareImage.href} />
@@ -53,6 +72,13 @@ const weekly =
       content="Journey 插画中的旅人沿山间小径走向拱门"
     />
     <meta name="twitter:card" content="summary_large_image" />
+    {isHome && (
+      <script
+        type="application/ld+json"
+        is:inline
+        set:html={JSON.stringify(website)}
+      />
+    )}
     <slot name="head" />
     <meta name="color-scheme" content="light" />
   </head>
@@ -62,7 +88,7 @@ const weekly =
     </a>
     <header class="masthead wrap">
       <a class="brand personal-brand" href="/">
-        <span class="wordmark">Lester’s Journey</span>
+        <span class="wordmark">{siteName}</span>
       </a>
       <nav aria-label="主导航">
         <a
