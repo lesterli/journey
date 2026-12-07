@@ -5,9 +5,12 @@ interface Props {
   description: string;
   markdown?: string;
   json?: string;
+  article?: boolean;
 }
 const { title, description, markdown, json } = Astro.props;
 const path = Astro.url.pathname;
+const canonical = new URL(path, Astro.site);
+const shareImage = new URL("/journey-share.jpg", Astro.site);
 const weekly =
   path.startsWith("/agentic-engineering") || path.startsWith("/zh-hans/");
 ---
@@ -19,7 +22,7 @@ const weekly =
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>{title} · Lester’s Journey</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="canonical" href={canonical} />
     <link rel="describedby" href="/llms.txt" type="text/plain" />
     <link
       rel="alternate"
@@ -36,6 +39,20 @@ const weekly =
         title="智能体工程周刊数据"
       />
     )}
+    <meta property="og:site_name" content="Lester’s Journey" />
+    <meta
+      property="og:type"
+      content={Astro.props.article ? "article" : "website"}
+    />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={shareImage.href} />
+    <meta
+      property="og:image:alt"
+      content="Journey 插画中的旅人沿山间小径走向拱门"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="light" />
   </head>
   <body>

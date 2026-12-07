@@ -12,6 +12,7 @@ const { issue } = Astro.props;
 ---
 
 <Layout
+  article
   title={"智能体工程周刊 #" + issue.id + " " + issueTitle(issue)}
   description={issue.description}
   markdown={"/zh-hans/issues/" + issue.id + ".md"}
