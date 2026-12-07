@@ -1,0 +1,67 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import ContentsList from "../../../components/ContentsList.astro";
+import { issues, issueBody, issueTitle, dateLabel } from "../../../lib/content";
+export function getStaticPaths() {
+  return issues.map((issue) => ({
+    params: { id: issue.id },
+    props: { issue },
+  }));
+}
+const { issue } = Astro.props;
+const article = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: issueTitle(issue),
+  description: issue.description,
+  mainEntityOfPage: new URL(issue.url, Astro.site).href,
+  inLanguage: "zh-Hans",
+  author: {
+    "@type": "Person",
+    name: "Lester",
+    url: new URL("/about/", Astro.site).href,
+  },
+  datePublished: issue.published,
+  dateModified: issue.updated,
+};
+---
+
+<Layout
+  article
+  title={"智能体工程周刊 #" + issue.id + " " + issueTitle(issue)}
+  description={issue.description}
+  markdown={"/zh-hans/issues/" + issue.id + ".md"}
+  json={"/zh-hans/issues/" + issue.id + ".json"}
+>
+  <script
+    slot="head"
+    type="application/ld+json"
+    is:inline
+    set:html={JSON.stringify(article).replace(/</g, "\\u003c")}
+  />
+  <div class="issue-head wrap">
+    <a class="back" href="/agentic-engineering/">
+      ← 返回周刊
+    </a>
+    <div class="eyebrow">
+      第 {issue.id} 期{" "}
+      <time datetime={issue.published}>{dateLabel(issue.published)}</time>
+    </div>
+    <h1>{issueTitle(issue)}</h1>
+  </div>
+  <div class="reading-layout wrap">
+    <aside aria-label="本期目录">
+      <div class="toc">
+        <div class="toc-desktop">
+          <strong>本期目录</strong>
+          <ContentsList entries={issue.entries} />
+        </div>
+        <details class="toc-mobile">
+          <summary>本期目录</summary>
+          <ContentsList entries={issue.entries} />
+        </details>
+      </div>
+    </aside>
+    <article class="prose" set:html={issueBody(issue)} />
+  </div>
+</Layout>

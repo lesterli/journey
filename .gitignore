@@ -1,6 +1,8 @@
+node_modules/
+.astro/
+dist/
+.data/
+.env*
+!.env.example
 .DS_Store
-# Zola build output
-public/
-
-# Sass cache
-.sass-cache/
+.cloudflare/

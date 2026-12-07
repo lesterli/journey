@@ -1,0 +1,48 @@
+---
+import Layout from "../../../../layouts/Layout.astro";
+import { issues, render, dateLabel } from "../../../../lib/content";
+export function getStaticPaths() {
+  return issues.flatMap((issue) =>
+    issue.entries.map((entry) => ({
+      params: { issue: issue.id, id: entry.id },
+      props: { issue, entry },
+    })),
+  );
+}
+const { issue, entry } = Astro.props;
+const title = entry.title.replace(/^\d+\.\s*/, "");
+const [firstParagraph, ...paragraphs] = entry.markdown.split("\n\n");
+const sourceDate = firstParagraph.match(
+  /^[^\n]+ · (\d{1,2} 月 \d{1,2} 日(?:、\d{1,2} 月 \d{1,2} 日)*)(?: · [^\n]+)?$/,
+)?.[1];
+const markdown = sourceDate ? paragraphs.join("\n\n") : entry.markdown;
+// Older Braid exports have no dedicated description. Use the opening prose.
+const opening = markdown.split("\n\n").find((paragraph) => paragraph.trim());
+const description =
+  entry.description ??
+  (opening || title)
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/<[^>]+>|\*\*|`/g, "")
+    .trim();
+---
+
+<Layout article title={title} description={description}>
+  <div class="entry-page wrap">
+    <a class="back" href={issue.url + "#" + entry.id}>
+      ← 第 {issue.id} 期
+    </a>
+    <div class="eyebrow">
+      {entry.section} <span>{sourceDate ?? dateLabel(issue.published)}</span>
+    </div>
+    <h1>{title}</h1>
+    <article class="prose" set:html={render(markdown)} />
+    <section class="entry-sources" aria-labelledby="source-title">
+      <h2 id="source-title">原文</h2>
+      {entry.sources.map((source) => (
+        <p>
+          <a href={source.url}>{source.title} ↗</a>
+        </p>
+      ))}
+    </section>
+  </div>
+</Layout>

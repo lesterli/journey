@@ -1,0 +1,53 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { Image } from "astro:assets";
+import artwork from "../assets/home-journey.png";
+import { latest, issueTitle, dateLabel } from "../lib/content";
+---
+
+<Layout
+  title="Lester 的个人站点"
+  description="Lester 的个人站点，记录沿途的学习、思考与产品实践，也分享每周的智能体工程选读。"
+>
+  <section class="personal-hero wrap">
+    <div>
+      <h1>
+        保持好奇
+        <br />
+        一路探索
+      </h1>
+      <p class="intro-copy">记录沿途的学习、思考与实践。</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <Image
+        src={artwork}
+        alt=""
+        width={920}
+        widths={[300, 460, 600, 920]}
+        sizes="(max-width: 680px) min(300px, calc(100vw - 44px)), (max-width: 1120px) 42vw, 460px"
+        format="webp"
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+  </section>
+  <section class="home-weekly wrap" aria-labelledby="latest-home-title">
+    <div class="section-heading">
+      <h2 id="latest-home-title">
+        <a href="/agentic-engineering/">智能体工程周刊</a>
+      </h2>
+    </div>
+    <article class="latest-feature">
+      <div class="feature-meta">
+        <strong>#{latest.id}</strong>
+        <time datetime={latest.published}>{dateLabel(latest.published)}</time>
+      </div>
+      <div>
+        <h3>
+          <a href={latest.url}>{issueTitle(latest)}</a>
+        </h3>
+        <p>{latest.description}</p>
+      </div>
+    </article>
+  </section>
+</Layout>

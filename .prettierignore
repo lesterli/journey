@@ -1,0 +1,7 @@
+.data/
+dist/
+node_modules/
+.astro/
+package-lock.json
+.cloudflare/
+/issues/*.json

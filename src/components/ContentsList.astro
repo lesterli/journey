@@ -1,0 +1,15 @@
+---
+import type { Entry } from "../lib/content";
+interface Props {
+  entries: Entry[];
+}
+const { entries } = Astro.props;
+---
+
+<ol>
+  {entries.map((entry) => (
+    <li>
+      <a href={"#" + entry.id}>{entry.title.replace(/^\d+\.\s*/, "")}</a>
+    </li>
+  ))}
+</ol>
