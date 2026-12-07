@@ -42,7 +42,7 @@ def fetch(path):
 def main():
     raw, content_type = fetch("/zh-hans/issues/001.md")
     assert content_type in ("text/markdown", "text/plain"), content_type
-    bundle = json.loads(Path("published/issues/001.json").read_text())
+    bundle = json.loads(Path("issues/001.json").read_text())
     source = bundle["markdown"].encode()
     assert raw == source, "Markdown differs from the published bundle"
     issue = json.loads(fetch("/zh-hans/issues/001.json")[0])

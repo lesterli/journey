@@ -9,7 +9,7 @@ Personal Astro website. Agentic Engineering Weekly is the primary active column,
     npm run build
     npm run preview -- --host 127.0.0.1
 
-The default build and development server read reviewed exports in published/issues.
+The default build and development server read reviewed exports in issues.
 A Journey checkout can build the site on its own.
 
 ## Publish an issue from Braid
@@ -17,7 +17,7 @@ A Journey checkout can build the site on its own.
 Once the issue is approved for public release, run this command from Journey.
 Replace 001 with the issue number.
 
-    python3 ../braid/braid.py export 001 --output published/issues
+    python3 ../braid/braid.py export 001 --output issues
 
 Commit the generated JSON in Journey and review it in the PR. Edit the manuscript
 and issue manifest in Braid, then regenerate the exported file.
@@ -70,13 +70,13 @@ Build and validate locally, without signing in or uploading:
     npm run deploy:check
 
 This runs Astro's type check and static build, then `cf deploy ./dist --dry-run`.
-It uses the reviewed exports in published/issues and allows localhost URLs for local checking.
+It uses the reviewed exports in issues and allows localhost URLs for local checking.
 To validate publication URLs, set `SITE_URL` to the intended public HTTPS origin
 before running the same command. The dry run writes ignored `.cloudflare` files.
 
 For a future authorized release:
 
-1. Export the reviewed issue from Braid directly into published/issues and commit the result.
+1. Export the reviewed issue from Braid directly into issues and commit the result.
 2. Set `SITE_URL` to the final public origin (scheme and hostname, no path), then
    run `npm run deploy:check` and the HTTP verifier against a local preview.
 3. Sign in once with `cf auth login`, then run `npm run deploy` with the same

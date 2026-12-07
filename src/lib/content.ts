@@ -36,9 +36,7 @@ const schema = z
   .strict();
 export type Issue = z.infer<typeof schema>;
 export type Entry = z.infer<typeof entry>;
-const directory = path.resolve(
-  process.env.JOURNEY_ISSUES_DIR ?? "published/issues",
-);
+const directory = path.resolve(process.env.JOURNEY_ISSUES_DIR ?? "issues");
 if (!fs.existsSync(directory))
   throw new Error(
     "Issue directory is missing. See the publishing workflow in README.md.",
