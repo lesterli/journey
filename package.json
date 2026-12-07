@@ -8,7 +8,9 @@
     "preview": "astro preview",
     "check": "astro check",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "deploy:check": "node scripts/deploy.mjs --dry-run",
+    "deploy": "node scripts/deploy.mjs"
   },
   "repository": {
     "type": "git",
@@ -24,8 +26,17 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@types/node": "26.6.11",
+    "cf": "1.0.0-rc.7",
     "prettier": "3.10.2",
     "prettier-plugin-astro": "1.1.2",
     "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": "^22.23.0 || ^24.22.0 || ^26.12.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.0"
+    }
   }
 }
