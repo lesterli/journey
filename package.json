@@ -10,7 +10,6 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "deploy:check": "node scripts/deploy.mjs --dry-run",
-    "deploy:preview": "node scripts/deploy.mjs --preview",
     "deploy": "node scripts/deploy.mjs"
   },
   "repository": {
