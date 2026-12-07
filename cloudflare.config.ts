@@ -3,6 +3,7 @@ import { defineConfig } from "cf/config";
 export default defineConfig({
   worker: {
     name: "journey",
+    workersDev: true,
     compatibilityDate: "2026-12-07",
     // Astro builds the assets; scripts/deploy.mjs passes dist to cf directly.
     assets: {
