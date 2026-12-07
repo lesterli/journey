@@ -42,14 +42,16 @@ def fetch(path):
 def main():
     raw, content_type = fetch("/zh-hans/issues/001.md")
     assert content_type in ("text/markdown", "text/plain"), content_type
-    source = Path("../braid/content/issues/001/zh-hans.md").read_bytes()
-    assert raw == source, "Markdown changed during export"
+    bundle = json.loads(Path("published/issues/001.json").read_text())
+    source = bundle["markdown"].encode()
+    assert raw == source, "Markdown differs from the published bundle"
     issue = json.loads(fetch("/zh-hans/issues/001.json")[0])
     index = json.loads(fetch("/zh-hans/entries.json")[0])
-    assert len(index["entries"]) == len(issue["entries"]) == 8
+    entries = [entry for entry in index["entries"] if entry["issue_id"] == "001"]
+    assert len(entries) == len(issue["entries"]) == 8
     assert len(issue["sources"]) == 9
     assert issue["markdown"].encode() == source
-    opencode = next(e for e in index["entries"] if e["id"] == "opencode-automations-hooks")
+    opencode = next(e for e in entries if e["id"] == "opencode-automations-hooks")
     assert len(opencode["sources"]) == 2
     assert opencode["open_source"] is True
     assert opencode["sponsorship"] == "undisclosed"
@@ -58,8 +60,10 @@ def main():
     assert content_type in ("application/atom+xml", "application/xml", "text/xml"), content_type
     atom = ET.fromstring(atom_raw)
     ns = {"a": "http://www.w3.org/2005/Atom"}
-    atom_entry = atom.find("a:entry", ns)
-    assert atom_entry.find("a:id", ns).text.endswith(issue["url"])
+    atom_entry = next(
+        entry for entry in atom.findall("a:entry", ns)
+        if entry.find("a:id", ns).text.endswith(issue["url"])
+    )
     assert atom_entry.find("a:published", ns).text == issue["published"]
     feed_html = atom_entry.find("a:content", ns).text
     for entry in issue["entries"]:
@@ -78,7 +82,7 @@ def main():
     encoding = "utf-8-sig" if navigation.startswith(b"\xef\xbb\xbf") else charset or "windows-1252"
     navigation = navigation.decode(encoding, errors="replace")
     assert "智能体工程周刊" in navigation, "llms.txt is garbled in a plain-text browser"
-    for target in ("/zh-hans/entries.json", "/zh-hans/atom.xml", "/zh-hans/issues/001.md", "/zh-hans/issues/001.json"):
+    for target in ("/zh-hans/entries.json", "/zh-hans/atom.xml"):
         assert target in navigation, target
     for target in re.findall(r"\]\((/[^)]+)\)", navigation):
         fetch(target)

@@ -41,6 +41,9 @@ function run(command, commandArgs) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
+// The deployment build always uses reviewed issues committed to this checkout.
+process.env.JOURNEY_ISSUES_DIR = "published/issues";
+
 // Rebuild for this origin so stale localhost canonicals and Feed IDs cannot be uploaded.
 run("npm", ["run", "check"]);
 run("npm", ["run", "build"]);

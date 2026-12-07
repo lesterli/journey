@@ -36,9 +36,13 @@ const schema = z
   .strict();
 export type Issue = z.infer<typeof schema>;
 export type Entry = z.infer<typeof entry>;
-const directory = path.resolve(".data");
+const directory = path.resolve(
+  process.env.JOURNEY_ISSUES_DIR ?? "published/issues",
+);
 if (!fs.existsSync(directory))
-  throw new Error("Export a Braid bundle into .data first. See README.md.");
+  throw new Error(
+    "Issue directory is missing. See the publishing workflow in README.md.",
+  );
 export const issues = fs
   .readdirSync(directory)
   .filter((f) => f.endsWith(".json"))

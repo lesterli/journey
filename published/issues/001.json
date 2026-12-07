@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "id": "001",
+  "language": "zh-hans",
+  "title": "智能体工程周刊 #001｜Agent 调用超时了，任务能直接重试吗？",
+  "description": "从生产轨迹改进 Agent，理解长任务恢复，评测变化环境中的协作。",
+  "published": "2026-12-04T00:00:00+09:00",
+  "updated": "2026-12-07T00:00:00+09:00",
+  "date_precision": "day",
+  "markdown": "# 智能体工程周刊 #001｜Agent 调用超时了，任务能直接重试吗？\n\n2026 年 12 月 4 日\n\n> 每周五发布，精选值得阅读的工程实践与值得尝试的产品。\n\n本期主要关注怎样从真实使用中改进 Agent，怎样让长任务可靠恢复，以及怎样评测它在变化中的环境里完成工作。\n\n内容覆盖 2026 年 11 月 27 日至 12 月 3 日，日期以原文标注为准。延伸阅读单独注明。\n\n## 工程实践\n\n### 1. LangChain：用生产轨迹微调文档 Agent<sup>[1]</sup>\n\nLangChain 将文档问答 Agent 的生产轨迹转成训练任务，并另外保留了 128 个真实用户问题，用于检验微调效果。\n\n按照团队公布的数据，最终采用的微调模型每千次问题成本为 12 美元，原线上模型为 20 美元，但回答约慢一倍。\n\n值得读的是这套完整过程，从真实流量建立评测，校准评分器，再通过线上分流确认质量、成本与延迟之间的取舍。\n\n**已有真实用户的 Agent 团队，可以从自己的生产轨迹中建立改进目标。** 微调的收益需要同时用任务质量、工具调用次数和响应时间验证。\n\n### 2. 微软：Agent 调用超时了，任务能直接重试吗？<sup>[2]</sup>\n\n一个 Agent 已经创建工单，调用方却在收到结果前超时。再次提交请求时，系统怎样识别已经完成的工作？\n\n微软的工程文章将请求完成凭证、结果、会话恢复信息与可裁剪的聊天历史分别保存。这样，裁剪旧消息时仍能保留任务已经完成的记录。\n\n文章还交代了一个重要边界。如果工具已经写入，而任务完成状态尚未提交，工具仍需要自己的幂等检查。\n\n**实现后台任务和人工审批时，值得分别检查会话恢复与外部写入。** 可以在工具调用前后制造中断，观察重试是否再次调用模型、是否产生重复工单。\n\n### 3. AWS：把多阶段生成流程做成可玩的游戏<sup>[3]</sup>\n\nAgentic Arcade 展示了一条从图像、质量审核、3D 模型到角色动画的流水线。文章说明了哪些资产提前生成，哪些步骤在现场交互时执行，以及云端 GPU 与本地计算如何配合。\n\n其中一个可借鉴的设计，是把审核放在生成阶段之间。例如图像审核失败后，系统更换种子重新生成，最多尝试三次。审核通过的资产进入后续流程和可检索的资产库。\n\n**这篇适合做内容生产、设计工具和创作者产品的团队阅读。** 重点可以放在生成、审核、重试、复用和人工选择如何衔接。\n\n文中展示的是活动原型与流水线方案，实际生产效果需要结合自己的任务验证。\n\n## 评测观察\n\n### Cooperation Bench：工作做到一半，条件变了怎么办？<sup>[4]</sup>\n\nCooperation Bench 包含 75 项模拟职场任务。Agent 需要通过邮件、Slack 等渠道向相关人员获取信息或审批，每项任务还会在运行途中发生改变正确结果的事件。\n\n例如，原先可用的同事退出值班，或者预算在执行期间调整。Agent 需要获取最新信息，并重新判断下一步行动。\n\n**这个设计值得业务 Agent 团队借鉴。** 评测可以加入过期信息、等待审批、权限限制和执行中途的状态变化，检查 Agent 最终是否完成了正确的工作。\n\n项目公开了 25 项任务及相关环境、评分规则和轨迹。不同模型使用的 harness 存在差异，阅读排行榜时应同时查看运行配置。\n\n## 具身智能工程\n\n### Alpamayo：高层推理怎样连接运动控制？<sup>[5]</sup>\n\nNVIDIA 介绍了将 Alpamayo 扩展到机器人导航的工作。官方仓库中的 Alpamayo 2 Edge for robotics 是一个 2B 参数模型，通过空间推理和指令理解输出导航路径点，再交给现有运动控制器执行。\n\n对 Agent 工程来说，这里值得观察的是软件分工。高层模型输出什么，低层控制器负责什么，以及怎样通过闭环测试验证二者衔接？\n\n官方项目提供模型、推理和微调相关资源。本期依据官方发布线索和仓库资料整理，尚未进行实机验证。\n\n## 产品与项目\n\n### OpenCode：桌面端管理自动化任务，插件可拦截模型请求<sup>[6][7]</sup>\n\n开源产品更新 · 11 月 29 日、12 月 3 日\n\nOpenCode 本周发布了 v2.4.3 和 v2.4.4，两个变化值得关注。\n\nv2.4.3 在桌面端加入 Automations 管理入口。用户可以查看不同服务器上的定时与事件驱动任务，了解每项任务会唤醒哪个会话，并进行暂停、恢复和删除操作。\n\nv2.4.4 扩展了模型请求的 HTTP hook。插件可以直接返回响应，为自定义模型网关、请求拦截和模拟响应提供接入点。\n\n前者让持续运行的任务更容易查看和管理，后者为定制模型调用链路提供了新的扩展方式。已有 OpenCode 工作流的团队，可以结合自己的后台任务和测试环境评估这两项更新。\n\n### Claude Managed Agents for Amazon Bedrock<sup>[8]</sup>\n\n厂商产品更新 · 12 月 2 日 · Public Preview\n\n这项服务将 Claude 的 Agent harness 与 AWS 的运行和治理设施结合。按照官方说明，工具运行在客户 AWS 账号中的 AgentCore Runtime 沙箱内，每个会话使用独立容器，并可通过 AgentCore Gateway 访问工具和内部系统。\n\n适合已经使用 AWS、希望减少自建长任务运行设施工作的团队。\n\n可以重点验证三个问题。工具访问边界是否符合现有系统要求，跨夜审批后能否正确恢复，以及完整任务的实际成本是多少？\n\n## 延伸阅读\n\n### Building always-on agents<sup>[9]</sup>\n\nClaude Resources · 11 月 13 日\n\n这篇文章介绍了长期运行 Agent 的五个组成部分，分别是事件收件箱、定时器、记忆、权限与输出。\n\n它适合与本期的任务恢复文章一起阅读。一次模型运行结束后，任务进度、待办事件和用户回复怎样连接起来，是构建持续服务时需要明确的设计。\n\n## 关于本刊\n\n智能体工程周刊关注 Agent 工程实践、评测进展及具身智能的工程应用，也介绍值得尝试的开源项目和商业产品。每周五发布，欢迎推荐文章、项目和真实案例。\n\n## 参考链接\n\n[1] LangChain Labs · Fine-tuning an open model on our docs agent’s traces  \nhttps://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces\n\n[2] Microsoft · Engineering Durable AI Agents for Production  \nhttps://devblogs.microsoft.com/agent-framework/engineering-durable-ai-agents-for-production-design-decisions-behind-ga/\n\n[3] AWS · Agentic Arcade: Building playable 3D games with an agentic pipeline on AWS  \nhttps://aws.amazon.com/blogs/gametech/agentic-arcade-2026/\n\n[4] Scale Labs · Introducing Cooperation Bench  \nhttps://labs.scale.com/blog/cooperation-bench\n\n[5] NVIDIA · Alpamayo Developer Hub  \nhttps://github.com/NVlabs/alpamayo-recipes\n\n[6] OpenCode · v2.4.3 发布记录  \nhttps://github.com/anomalyco/opencode/releases/tag/v2.4.3\n\n[7] OpenCode · v2.4.4 发布记录  \nhttps://github.com/anomalyco/opencode/releases/tag/v2.4.4\n\n[8] Claude · Claude Managed Agents for Amazon Bedrock  \nhttps://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock\n\n[9] Claude · Building always-on agents  \nhttps://claude.com/resources/articles/building-always-on-agents\n",
+  "entries": [
+    {
+      "id": "langchain-docs-traces",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "1. LangChain：用生产轨迹微调文档 Agent",
+      "markdown": "LangChain 将文档问答 Agent 的生产轨迹转成训练任务，并另外保留了 128 个真实用户问题，用于检验微调效果。\n\n按照团队公布的数据，最终采用的微调模型每千次问题成本为 12 美元，原线上模型为 20 美元，但回答约慢一倍。\n\n值得读的是这套完整过程，从真实流量建立评测，校准评分器，再通过线上分流确认质量、成本与延迟之间的取舍。\n\n**已有真实用户的 Agent 团队，可以从自己的生产轨迹中建立改进目标。** 微调的收益需要同时用任务质量、工具调用次数和响应时间验证。\n",
+      "sources": [
+        {
+          "id": "1",
+          "title": "LangChain Labs · Fine-tuning an open model on our docs agent’s traces",
+          "url": "https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/001/langchain-docs-traces/"
+    },
+    {
+      "id": "microsoft-durable-agents",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "2. 微软：Agent 调用超时了，任务能直接重试吗？",
+      "markdown": "一个 Agent 已经创建工单，调用方却在收到结果前超时。再次提交请求时，系统怎样识别已经完成的工作？\n\n微软的工程文章将请求完成凭证、结果、会话恢复信息与可裁剪的聊天历史分别保存。这样，裁剪旧消息时仍能保留任务已经完成的记录。\n\n文章还交代了一个重要边界。如果工具已经写入，而任务完成状态尚未提交，工具仍需要自己的幂等检查。\n\n**实现后台任务和人工审批时，值得分别检查会话恢复与外部写入。** 可以在工具调用前后制造中断，观察重试是否再次调用模型、是否产生重复工单。\n",
+      "sources": [
+        {
+          "id": "2",
+          "title": "Microsoft · Engineering Durable AI Agents for Production",
+          "url": "https://devblogs.microsoft.com/agent-framework/engineering-durable-ai-agents-for-production-design-decisions-behind-ga/"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/001/microsoft-durable-agents/"
+    },
+    {
+      "id": "aws-agentic-arcade",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "3. AWS：把多阶段生成流程做成可玩的游戏",
+      "markdown": "Agentic Arcade 展示了一条从图像、质量审核、3D 模型到角色动画的流水线。文章说明了哪些资产提前生成，哪些步骤在现场交互时执行，以及云端 GPU 与本地计算如何配合。\n\n其中一个可借鉴的设计，是把审核放在生成阶段之间。例如图像审核失败后，系统更换种子重新生成，最多尝试三次。审核通过的资产进入后续流程和可检索的资产库。\n\n**这篇适合做内容生产、设计工具和创作者产品的团队阅读。** 重点可以放在生成、审核、重试、复用和人工选择如何衔接。\n\n文中展示的是活动原型与流水线方案，实际生产效果需要结合自己的任务验证。\n",
+      "sources": [
+        {
+          "id": "3",
+          "title": "AWS · Agentic Arcade: Building playable 3D games with an agentic pipeline on AWS",
+          "url": "https://aws.amazon.com/blogs/gametech/agentic-arcade-2026/"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/001/aws-agentic-arcade/"
+    },
+    {
+      "id": "cooperation-bench",
+      "kind": "evaluation",
+      "section": "评测观察",
+      "title": "Cooperation Bench：工作做到一半，条件变了怎么办？",
+      "markdown": "Cooperation Bench 包含 75 项模拟职场任务。Agent 需要通过邮件、Slack 等渠道向相关人员获取信息或审批，每项任务还会在运行途中发生改变正确结果的事件。\n\n例如，原先可用的同事退出值班，或者预算在执行期间调整。Agent 需要获取最新信息，并重新判断下一步行动。\n\n**这个设计值得业务 Agent 团队借鉴。** 评测可以加入过期信息、等待审批、权限限制和执行中途的状态变化，检查 Agent 最终是否完成了正确的工作。\n\n项目公开了 25 项任务及相关环境、评分规则和轨迹。不同模型使用的 harness 存在差异，阅读排行榜时应同时查看运行配置。\n",
+      "sources": [
+        {
+          "id": "4",
+          "title": "Scale Labs · Introducing Cooperation Bench",
+          "url": "https://labs.scale.com/blog/cooperation-bench"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/001/cooperation-bench/"
+    },
+    {
+      "id": "alpamayo-robotics",
+      "kind": "embodied",
+      "section": "具身智能工程",
+      "title": "Alpamayo：高层推理怎样连接运动控制？",
+      "markdown": "NVIDIA 介绍了将 Alpamayo 扩展到机器人导航的工作。官方仓库中的 Alpamayo 2 Edge for robotics 是一个 2B 参数模型，通过空间推理和指令理解输出导航路径点，再交给现有运动控制器执行。\n\n对 Agent 工程来说，这里值得观察的是软件分工。高层模型输出什么，低层控制器负责什么，以及怎样通过闭环测试验证二者衔接？\n\n官方项目提供模型、推理和微调相关资源。本期依据官方发布线索和仓库资料整理，尚未进行实机验证。\n",
+      "sources": [
+        {
+          "id": "5",
+          "title": "NVIDIA · Alpamayo Developer Hub",
+          "url": "https://github.com/NVlabs/alpamayo-recipes"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/001/alpamayo-robotics/"
+    },
+    {
+      "id": "opencode-automations-hooks",
+      "kind": "product",
+      "section": "产品与项目",
+      "title": "OpenCode：桌面端管理自动化任务，插件可拦截模型请求",
+      "markdown": "开源产品更新 · 11 月 29 日、12 月 3 日\n\nOpenCode 本周发布了 v2.4.3 和 v2.4.4，两个变化值得关注。\n\nv2.4.3 在桌面端加入 Automations 管理入口。用户可以查看不同服务器上的定时与事件驱动任务，了解每项任务会唤醒哪个会话，并进行暂停、恢复和删除操作。\n\nv2.4.4 扩展了模型请求的 HTTP hook。插件可以直接返回响应，为自定义模型网关、请求拦截和模拟响应提供接入点。\n\n前者让持续运行的任务更容易查看和管理，后者为定制模型调用链路提供了新的扩展方式。已有 OpenCode 工作流的团队，可以结合自己的后台任务和测试环境评估这两项更新。\n",
+      "sources": [
+        {
+          "id": "6",
+          "title": "OpenCode · v2.4.3 发布记录",
+          "url": "https://github.com/anomalyco/opencode/releases/tag/v2.4.3"
+        },
+        {
+          "id": "7",
+          "title": "OpenCode · v2.4.4 发布记录",
+          "url": "https://github.com/anomalyco/opencode/releases/tag/v2.4.4"
+        }
+      ],
+      "open_source": true,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/001/opencode-automations-hooks/"
+    },
+    {
+      "id": "claude-managed-agents-bedrock",
+      "kind": "product",
+      "section": "产品与项目",
+      "title": "Claude Managed Agents for Amazon Bedrock",
+      "markdown": "厂商产品更新 · 12 月 2 日 · Public Preview\n\n这项服务将 Claude 的 Agent harness 与 AWS 的运行和治理设施结合。按照官方说明，工具运行在客户 AWS 账号中的 AgentCore Runtime 沙箱内，每个会话使用独立容器，并可通过 AgentCore Gateway 访问工具和内部系统。\n\n适合已经使用 AWS、希望减少自建长任务运行设施工作的团队。\n\n可以重点验证三个问题。工具访问边界是否符合现有系统要求，跨夜审批后能否正确恢复，以及完整任务的实际成本是多少？\n",
+      "sources": [
+        {
+          "id": "8",
+          "title": "Claude · Claude Managed Agents for Amazon Bedrock",
+          "url": "https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/001/claude-managed-agents-bedrock/"
+    },
+    {
+      "id": "building-always-on-agents",
+      "kind": "reading",
+      "section": "延伸阅读",
+      "title": "Building always-on agents",
+      "markdown": "Claude Resources · 11 月 13 日\n\n这篇文章介绍了长期运行 Agent 的五个组成部分，分别是事件收件箱、定时器、记忆、权限与输出。\n\n它适合与本期的任务恢复文章一起阅读。一次模型运行结束后，任务进度、待办事件和用户回复怎样连接起来，是构建持续服务时需要明确的设计。\n",
+      "sources": [
+        {
+          "id": "9",
+          "title": "Claude · Building always-on agents",
+          "url": "https://claude.com/resources/articles/building-always-on-agents"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/001/building-always-on-agents/"
+    }
+  ],
+  "sources": [
+    {
+      "id": "1",
+      "title": "LangChain Labs · Fine-tuning an open model on our docs agent’s traces",
+      "url": "https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces"
+    },
+    {
+      "id": "2",
+      "title": "Microsoft · Engineering Durable AI Agents for Production",
+      "url": "https://devblogs.microsoft.com/agent-framework/engineering-durable-ai-agents-for-production-design-decisions-behind-ga/"
+    },
+    {
+      "id": "3",
+      "title": "AWS · Agentic Arcade: Building playable 3D games with an agentic pipeline on AWS",
+      "url": "https://aws.amazon.com/blogs/gametech/agentic-arcade-2026/"
+    },
+    {
+      "id": "4",
+      "title": "Scale Labs · Introducing Cooperation Bench",
+      "url": "https://labs.scale.com/blog/cooperation-bench"
+    },
+    {
+      "id": "5",
+      "title": "NVIDIA · Alpamayo Developer Hub",
+      "url": "https://github.com/NVlabs/alpamayo-recipes"
+    },
+    {
+      "id": "6",
+      "title": "OpenCode · v2.4.3 发布记录",
+      "url": "https://github.com/anomalyco/opencode/releases/tag/v2.4.3"
+    },
+    {
+      "id": "7",
+      "title": "OpenCode · v2.4.4 发布记录",
+      "url": "https://github.com/anomalyco/opencode/releases/tag/v2.4.4"
+    },
+    {
+      "id": "8",
+      "title": "Claude · Claude Managed Agents for Amazon Bedrock",
+      "url": "https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock"
+    },
+    {
+      "id": "9",
+      "title": "Claude · Building always-on agents",
+      "url": "https://claude.com/resources/articles/building-always-on-agents"
+    }
+  ],
+  "url": "/zh-hans/issues/001/",
+  "revision": "6bc937fd6bf0915e483d62b650639e6c7d17bb7849f1fb9d5001c16fe5017ea7"
+}
