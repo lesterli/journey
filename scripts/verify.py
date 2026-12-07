@@ -26,7 +26,7 @@ class Page(HTMLParser):
             self.ids.add(attrs["id"])
         if tag in ("a", "link") and attrs.get("href"):
             self.links.append(attrs["href"])
-        if tag == "script":
+        if tag == "script" and attrs.get("type") != "application/ld+json":
             self.scripts += 1
 
     def handle_data(self, data):
@@ -104,7 +104,7 @@ def main():
             assert b"PRIVATE_EDITORIAL_NOTE_DO_NOT_EXPORT" not in file.read_bytes()
             assert b"internal_notes" not in file.read_bytes()
     print("PASS — original Markdown, 8 entries, 9 sources, 2 OpenCode releases,")
-    print("Atom full text, llms.txt navigation, every internal link/anchor, script-free HTML, private-field isolation.")
+    print("Atom full text, llms.txt navigation, every internal link/anchor, HTML with no executable scripts, private-field isolation.")
 
 
 if __name__ == "__main__":

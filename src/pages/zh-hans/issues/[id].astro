@@ -9,6 +9,21 @@ export function getStaticPaths() {
   }));
 }
 const { issue } = Astro.props;
+const article = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: issueTitle(issue),
+  description: issue.description,
+  mainEntityOfPage: new URL(issue.url, Astro.site).href,
+  inLanguage: "zh-Hans",
+  author: {
+    "@type": "Person",
+    name: "Lester",
+    url: new URL("/about/", Astro.site).href,
+  },
+  datePublished: issue.published,
+  dateModified: issue.updated,
+};
 ---
 
 <Layout
@@ -18,12 +33,19 @@ const { issue } = Astro.props;
   markdown={"/zh-hans/issues/" + issue.id + ".md"}
   json={"/zh-hans/issues/" + issue.id + ".json"}
 >
+  <script
+    slot="head"
+    type="application/ld+json"
+    is:inline
+    set:html={JSON.stringify(article).replace(/</g, "\\u003c")}
+  />
   <div class="issue-head wrap">
     <a class="back" href="/agentic-engineering/">
       ← 返回周刊
     </a>
     <div class="eyebrow">
-      第 {issue.id} 期 <span>{dateLabel(issue.published)}</span>
+      第 {issue.id} 期{" "}
+      <time datetime={issue.published}>{dateLabel(issue.published)}</time>
     </div>
     <h1>{issueTitle(issue)}</h1>
   </div>

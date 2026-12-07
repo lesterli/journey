@@ -91,7 +91,17 @@ export function issueBody(issue: Issue) {
         ) +
         "</sup>",
     );
-    return '<h3 id="' + item.id + '">' + citations + "</h3>";
+    return (
+      '<h3 id="' +
+      item.id +
+      '"><a href="' +
+      escapeXml(item.url) +
+      '">' +
+      citations.replace(/<sup>[\s\S]*?<\/sup>/g, "") +
+      "</a>" +
+      (citations.match(/<sup>[\s\S]*?<\/sup>/g) ?? []).join("") +
+      "</h3>"
+    );
   });
   text = text.replace(
     /^\[(\d+)\] (.+?)  \n(https?:\/\/\S+)/gm,

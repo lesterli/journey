@@ -1,6 +1,12 @@
+/zh-hans/issues/*.json
+  X-Robots-Tag: noindex
+/zh-hans/entries.json
+  X-Robots-Tag: noindex
 /zh-hans/issues/*.md
+  X-Robots-Tag: noindex
   Content-Type: text/markdown; charset=utf-8
 /zh-hans/atom.xml
+  X-Robots-Tag: noindex
   Content-Type: application/atom+xml; charset=utf-8
 /llms.txt
   Content-Type: text/plain; charset=utf-8
