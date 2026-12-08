@@ -28,7 +28,8 @@ const article = {
 
 <Layout
   article
-  title={"智能体工程周刊 #" + issue.id + " " + issueTitle(issue)}
+  standaloneTitle
+  title={`${issueTitle(issue)} · 智能体工程周刊 #${issue.id}`}
   description={issue.description}
   markdown={"/zh-hans/issues/" + issue.id + ".md"}
   json={"/zh-hans/issues/" + issue.id + ".json"}
