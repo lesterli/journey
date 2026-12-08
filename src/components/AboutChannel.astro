@@ -1,0 +1,173 @@
+---
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  id: string;
+  platform: string;
+  name: string;
+  qr: ImageMetadata;
+  crop: { x: number; y: number; size: number };
+}
+
+const { id, platform, name, qr, crop } = Astro.props;
+const dialogId = `${id}-qr`;
+const titleId = `${dialogId}-title`;
+// Crop the share card in CSS so the QR modules and white margin stay intact.
+const qrStyle = {
+  "--qr-width": `${(qr.width / crop.size) * 100}%`,
+  "--qr-left": `${(-crop.x / crop.size) * 100}%`,
+  "--qr-top": `${(-crop.y / crop.size) * 100}%`,
+};
+---
+
+<article class="channel-card" style={qrStyle}>
+  <div>
+    <div class="channel-logo">
+      <slot />
+    </div>
+    <h2>{name}</h2>
+  </div>
+  <a
+    href={qr.src}
+    class="qr-link"
+    data-qr-dialog={dialogId}
+    aria-haspopup="dialog"
+    aria-label={`放大${platform}二维码`}
+    title="放大二维码"
+  >
+    <span class="qr-image">
+      <img src={qr.src} width={qr.width} height={qr.height} alt="" />
+    </span>
+  </a>
+  <dialog class="qr-dialog" id={dialogId} aria-labelledby={titleId}>
+    <div class="qr-dialog-header">
+      <h2 id={titleId}>
+        {platform} · {name}
+      </h2>
+      <form method="dialog">
+        <button type="submit" autofocus>
+          关闭
+        </button>
+      </form>
+    </div>
+    <span class="qr-image">
+      <img
+        src={qr.src}
+        width={qr.width}
+        height={qr.height}
+        alt={`${platform}「${name}」二维码`}
+      />
+    </span>
+  </dialog>
+</article>
+
+<script>
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    "[data-qr-dialog]",
+  )) {
+    const dialog = document.getElementById(link.dataset.qrDialog ?? "");
+    if (!(dialog instanceof HTMLDialogElement)) continue;
+
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+        return;
+      event.preventDefault();
+      dialog.showModal();
+    });
+  }
+</script>
+
+<style>
+  .channel-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px 14px;
+    background: var(--wash);
+  }
+
+  .channel-logo {
+    display: flex;
+    align-items: center;
+    height: 24px;
+    margin-bottom: 7px;
+  }
+
+  .channel-card h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .qr-link {
+    display: block;
+    width: clamp(94px, 28vw, 112px);
+    background: white;
+    cursor: zoom-in;
+  }
+
+  .qr-link:hover {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+  }
+
+  .qr-image {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    aspect-ratio: 1;
+    background: white;
+  }
+
+  .qr-image img {
+    position: absolute;
+    top: var(--qr-top);
+    left: var(--qr-left);
+    display: block;
+    width: var(--qr-width);
+    height: auto;
+    max-width: none;
+  }
+
+  .qr-dialog {
+    width: min(340px, calc(100% - 32px));
+    padding: 16px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .qr-dialog::backdrop {
+    background: #1e29237a;
+  }
+
+  .qr-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .qr-dialog-header h2 {
+    font-size: 16px;
+  }
+
+  .qr-dialog-header button {
+    min-height: 44px;
+    padding-inline: 8px;
+    border: 0;
+    background: transparent;
+    color: var(--green);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .qr-dialog .qr-image {
+    width: min(100%, calc(100dvh - 108px));
+    margin-inline: auto;
+  }
+</style>

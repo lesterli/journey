@@ -66,4 +66,63 @@ const archive = issues.slice(1);
       ))}
     </section>
   )}
+  <section class="sponsor wrap" id="sponsor" aria-labelledby="sponsor-heading">
+    <div class="sponsor-card">
+      <h2 id="sponsor-heading">友情赞助</h2>
+      <p class="sponsor-line">
+        <a href="https://laomachat.com/r/7xagSFA8khA1" rel="sponsored">
+          老马识途 <span aria-hidden="true">↗</span>
+        </a>
+        <span class="sponsor-note">前沿模型，聚合接入</span>
+      </p>
+    </div>
+  </section>
 </Layout>
+
+<style>
+  .sponsor {
+    margin-top: 48px;
+  }
+
+  .sponsor-card {
+    max-width: 680px;
+    padding: 18px 22px;
+    background: var(--wash);
+  }
+
+  .sponsor-card h2 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 650;
+  }
+
+  .sponsor-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 15px;
+    margin: 0;
+  }
+
+  .sponsor-line a {
+    color: var(--green);
+    font-size: 19px;
+    font-weight: 650;
+  }
+
+  .sponsor-line a span {
+    margin-inline-start: 3px;
+    font-size: 14px;
+  }
+
+  .sponsor-note {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .sponsor {
+      margin-top: 34px;
+    }
+  }
+</style>
