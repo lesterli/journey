@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "id": "002",
+  "language": "zh-hans",
+  "title": "智能体工程周刊 #002｜当 Agent Harness 成为新模型的瓶颈",
+  "description": "模型升级后，Agent Harness 的哪些环节还值得保留？本期也关注代码安全审计、持久化 Agent、PR 审批和工单协作。",
+  "published": "2026-12-11T00:00:00+09:00",
+  "updated": "2026-12-11T00:00:00+09:00",
+  "date_precision": "day",
+  "markdown": "# 智能体工程周刊 #002｜当 Agent Harness 成为新模型的瓶颈\n\n2026 年 12 月 11 日\n\n> 每周五发布，精选值得阅读的工程实践与值得尝试的产品。\n\n模型升级后，原先的 Agent 流程还值得保留吗？本期结合两项研究和 Anthropic 的工程实践，看看哪些环节会改变任务表现，哪些环节主要增加成本。另有代码安全审计、持久化 Agent、PR 审批和工单协作的实践，以及 Pi 和 OpenCode 的版本更新。\n\n## 本期专题\n\n### 当 Agent Harness 成为新模型的瓶颈<sup>[1][2][3][4]</sup>\n\n同一个模型，换一套 Harness，完成同样任务的成本可能差很多。Harness 是 Agent 的运行层，负责给模型提供上下文、执行工具和管理任务状态。能力较弱的模型可能需要固定步骤来帮助它完成任务。模型变强后，那些步骤也可能拖慢它。\n\n微软研究团队用 Freehand 测试了这种取舍。它提供 Shell、可由模型管理的上下文和资源用量反馈，让模型自行决定更多执行细节。在覆盖五个领域、三个前沿模型家族的 11 组设置中，Freehand 的平均得分比各模型的官方 Harness 高 5.1 个百分点，模型调用成本低约 45%。但在 Terminal-Bench 4 上，三个能力较弱的模型搭配官方 Harness 时，得分反而高 5.1 到 6.7 个百分点。同一套流程能帮到哪个模型，要看模型能力和任务。\n\nHarnessTax 比较了编码 Agent。固定模型后，研究更常检测到成本差异，成功率差异则较少达到统计显著。72 组比较中，有 36 组达到研究设定的成功率相近标准。在这 36 组里，较贵与较便宜方案的成本之比，中位数为 1.33 倍，最高为 5.1 倍。样本量有限，未检出显著差异的比较仍可能有实际差距。成本差异有一部分来自反复发送的工具定义。Fable 5 用 Claude Code 跑 SWE-bench Lite 时，23 个工具中有 18 个从未调用，它们的定义却占模型调用成本约 31%。\n\nAnthropic 的实践给出了一个具体做法。早期模型开发应用时，团队在每个阶段都安排评估。换用更强的模型后，团队把评估移到任务结束时，集中检查最终产物。在一项模拟客服对照中，给每次工具调用都加审查，单张工单的成本增加约 89%，准确率没有提高。\n\n**编辑点评**\n\n升级模型后，拿同一批实际任务做对照，逐项试删重复检查、未使用的工具定义和固定委派，再比较成功率与单任务成本。模型可以自行决定更多求解步骤，权限检查、命令超时和故障恢复等运行职责仍需系统保障。\n\n## 工程实践\n\n### 1. Cloudflare：给代码安全审计加一道独立复核<sup>[5]</sup>\n\nCloudflare 开源了新版代码安全审计技能。它把代码拆成可独立检查的单元，再安排独立复核，回到源码确认每项发现。证据不足的线索会标为待确认，供团队继续核查。\n\n团队用 10 个自家代码库中已修复的问题做盲测。一次运行找出 7 个问题，定位到第 8 个的关键部分，漏掉的 2 个都在此次审计未覆盖的第三方库里。整轮模型调用花费 190 美元。这个小样本也说明，读审计报告时，得先弄清它实际查了哪些代码。\n\n### 2. LangChain：让 Agent 围绕一个目标持续工作<sup>[6]</sup>\n\n一次运行结束后，Agent 怎样接着做？LangChain 建议先把目标写成可衡量的结果，让 Agent 按计划或事件唤醒，从保存的状态继续工作。对于长任务，可以压缩对话历史，把大体积的工具结果留到用时再读。\n\n跨天任务的结果可能要很久才出现。可以结合执行轨迹和阶段性评测，观察 Agent 中途做了什么、是否仍在推进目标。身份、权限和审批则由运行系统执行。\n\n### 3. Anthropic：PR 每 45 天翻倍，代码审查怎么跟上？<sup>[7]</sup>\n\n随着 Claude Code 和 Claude 各端应用的 PR 增多，Anthropic 开始按改动类型和风险决定哪些变更需要人工审批。团队用历史数据检验风险分类器，按策略放行低风险变更，再根据事故、缺陷和回滚记录持续调整规则。PR Steward 则协助处理冲突和测试失败，审批和合并仍由既有流程处理。\n\n按团队公布的数据，6 月到 10 月，每千次合并的回滚从 4.9 次降到 1.6 次，10 月合并量超过 6 月的 7 倍。这些指标反映同期变化，审批自动化的贡献无法单独衡量。\n\n### 4. LangChain：用工单交接人与 Agent 的工作<sup>[8]</sup>\n\n工单能把派单、求助和协作留在同一个地方。人给 Agent 派单，适合客服这类可以逐件验收的工作。后台 Agent 卡在审批或需要协助时，也可以给人建工单。Factory 的 Workstreams 则用工单跟踪主 Agent 和子 Agent 各自负责的工作。\n\n这几种用法共用同一个原则。派单时写清完成条件，求助时说明卡在哪里，拆分长任务时记录每项工作的负责人和进度。\n\n## 产品与项目\n\n### Pi：脚本可查找工具，兼容无状态 MCP<sup>[9][10]</sup>\n\n**1.8.0** 支持无状态 MCP，可以连接拒绝 `initialize` 握手的服务器。**1.9.0** 给 Codemode 增加了 `api()`，脚本可以按需查找工具和命名空间，包括 MCP 提供的工具。\n\n### OpenCode：MCP 断线重连，多目录共享连接<sup>[11][12][13][14]</sup>\n\n**v2.4.5** 在 MCP 断线后保留工具列表，下次调用时重连。**v2.4.6** 允许使用 Gemini 原生 API 时，通过 OpenCode 的 `read` 工具直接读取受支持的音视频文件。\n\n**v2.5.0** 让多个打开的目录共享同一远程 MCP 服务的连接。**v2.5.1** 改善了桌面端打开大量标签页时的响应速度。\n\n## 延伸阅读\n\n### A Visual Guide to Agent Harnesses<sup>[1]</sup>\n\nMaarten Grootendorst 从最小 Agent 循环出发，用图解和源码快照拆解 Pi、OpenCode、Hermes 与 OpenClaw，逐步说明工具、上下文、记忆和会话管理怎样组成 Harness。\n\n适合结合本期专题阅读，观察不同产品把哪些能力放进运行层，以及这些选择如何影响 Agent 的工作方式。\n\n## 关于本刊\n\n智能体工程周刊关注 Agent 工程实践、评测进展及具身智能的工程应用，也介绍值得尝试的开源项目和商业产品。每周五发布，欢迎推荐文章、项目和真实案例。\n\n## 参考链接\n\n[1] Maarten Grootendorst · A Visual Guide to Agent Harnesses  \nhttps://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses\n\n[2] Microsoft Research · Freehand: The Bitter Lesson Comes to Agent Harnesses  \nhttps://arxiv.org/html/2612.02442v2\n\n[3] Pan 等 · HarnessTax: How Much Does the Harness Matter for Coding Agents?  \nhttps://arxiv.org/html/2612.05657v1\n\n[4] Anthropic · Unhobbling agent harnesses  \nhttps://claude.dev/blog/unhobbling-agent-harnesses/\n\n[5] Cloudflare · Open-sourcing the new security-audit skill  \nhttps://blog.cloudflare.com/new-security-audit-skill\n\n[6] LangChain · Building Persistent Agents  \nhttps://www.langchain.com/blog/building-persistent-agents\n\n[7] Anthropic · Our PRs doubled every 45 days. Here's how code review kept up.  \nhttps://claude.dev/blog/our-prs-doubled-every-45-days/\n\n[8] LangChain · The unreasonable effectiveness of ticketing systems for agents  \nhttps://www.langchain.com/blog/unreasonable-effectiveness-of-ticketing-systems-for-agents\n\n[9] Pi · 1.8.0 发布记录  \nhttps://pi.dev/changelog/releases/1.8.0\n\n[10] Pi · 1.9.0 发布记录  \nhttps://pi.dev/changelog/releases/1.9.0\n\n[11] OpenCode · v2.4.5 发布记录  \nhttps://opencode.ai/changelog/v2.4.5\n\n[12] OpenCode · v2.4.6 发布记录  \nhttps://opencode.ai/changelog/v2.4.6\n\n[13] OpenCode · v2.5.0 发布记录  \nhttps://opencode.ai/changelog/v2.5.0\n\n[14] OpenCode · v2.5.1 发布记录  \nhttps://opencode.ai/changelog/v2.5.1\n",
+  "entries": [
+    {
+      "id": "agent-harness-and-model",
+      "kind": "engineering",
+      "section": "本期专题",
+      "title": "当 Agent Harness 成为新模型的瓶颈",
+      "markdown": "同一个模型，换一套 Harness，完成同样任务的成本可能差很多。Harness 是 Agent 的运行层，负责给模型提供上下文、执行工具和管理任务状态。能力较弱的模型可能需要固定步骤来帮助它完成任务。模型变强后，那些步骤也可能拖慢它。\n\n微软研究团队用 Freehand 测试了这种取舍。它提供 Shell、可由模型管理的上下文和资源用量反馈，让模型自行决定更多执行细节。在覆盖五个领域、三个前沿模型家族的 11 组设置中，Freehand 的平均得分比各模型的官方 Harness 高 5.1 个百分点，模型调用成本低约 45%。但在 Terminal-Bench 4 上，三个能力较弱的模型搭配官方 Harness 时，得分反而高 5.1 到 6.7 个百分点。同一套流程能帮到哪个模型，要看模型能力和任务。\n\nHarnessTax 比较了编码 Agent。固定模型后，研究更常检测到成本差异，成功率差异则较少达到统计显著。72 组比较中，有 36 组达到研究设定的成功率相近标准。在这 36 组里，较贵与较便宜方案的成本之比，中位数为 1.33 倍，最高为 5.1 倍。样本量有限，未检出显著差异的比较仍可能有实际差距。成本差异有一部分来自反复发送的工具定义。Fable 5 用 Claude Code 跑 SWE-bench Lite 时，23 个工具中有 18 个从未调用，它们的定义却占模型调用成本约 31%。\n\nAnthropic 的实践给出了一个具体做法。早期模型开发应用时，团队在每个阶段都安排评估。换用更强的模型后，团队把评估移到任务结束时，集中检查最终产物。在一项模拟客服对照中，给每次工具调用都加审查，单张工单的成本增加约 89%，准确率没有提高。\n\n**编辑点评**\n\n升级模型后，拿同一批实际任务做对照，逐项试删重复检查、未使用的工具定义和固定委派，再比较成功率与单任务成本。模型可以自行决定更多求解步骤，权限检查、命令超时和故障恢复等运行职责仍需系统保障。\n",
+      "sources": [
+        {
+          "id": "1",
+          "title": "Maarten Grootendorst · A Visual Guide to Agent Harnesses",
+          "url": "https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses"
+        },
+        {
+          "id": "2",
+          "title": "Microsoft Research · Freehand: The Bitter Lesson Comes to Agent Harnesses",
+          "url": "https://arxiv.org/html/2612.02442v2"
+        },
+        {
+          "id": "3",
+          "title": "Pan 等 · HarnessTax: How Much Does the Harness Matter for Coding Agents?",
+          "url": "https://arxiv.org/html/2612.05657v1"
+        },
+        {
+          "id": "4",
+          "title": "Anthropic · Unhobbling agent harnesses",
+          "url": "https://claude.dev/blog/unhobbling-agent-harnesses/"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/002/agent-harness-and-model/"
+    },
+    {
+      "id": "cloudflare-security-audit",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "1. Cloudflare：给代码安全审计加一道独立复核",
+      "markdown": "Cloudflare 开源了新版代码安全审计技能。它把代码拆成可独立检查的单元，再安排独立复核，回到源码确认每项发现。证据不足的线索会标为待确认，供团队继续核查。\n\n团队用 10 个自家代码库中已修复的问题做盲测。一次运行找出 7 个问题，定位到第 8 个的关键部分，漏掉的 2 个都在此次审计未覆盖的第三方库里。整轮模型调用花费 190 美元。这个小样本也说明，读审计报告时，得先弄清它实际查了哪些代码。\n",
+      "sources": [
+        {
+          "id": "5",
+          "title": "Cloudflare · Open-sourcing the new security-audit skill",
+          "url": "https://blog.cloudflare.com/new-security-audit-skill"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/002/cloudflare-security-audit/"
+    },
+    {
+      "id": "langchain-persistent-agents",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "2. LangChain：让 Agent 围绕一个目标持续工作",
+      "markdown": "一次运行结束后，Agent 怎样接着做？LangChain 建议先把目标写成可衡量的结果，让 Agent 按计划或事件唤醒，从保存的状态继续工作。对于长任务，可以压缩对话历史，把大体积的工具结果留到用时再读。\n\n跨天任务的结果可能要很久才出现。可以结合执行轨迹和阶段性评测，观察 Agent 中途做了什么、是否仍在推进目标。身份、权限和审批则由运行系统执行。\n",
+      "sources": [
+        {
+          "id": "6",
+          "title": "LangChain · Building Persistent Agents",
+          "url": "https://www.langchain.com/blog/building-persistent-agents"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/002/langchain-persistent-agents/"
+    },
+    {
+      "id": "anthropic-code-review",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "3. Anthropic：PR 每 45 天翻倍，代码审查怎么跟上？",
+      "markdown": "随着 Claude Code 和 Claude 各端应用的 PR 增多，Anthropic 开始按改动类型和风险决定哪些变更需要人工审批。团队用历史数据检验风险分类器，按策略放行低风险变更，再根据事故、缺陷和回滚记录持续调整规则。PR Steward 则协助处理冲突和测试失败，审批和合并仍由既有流程处理。\n\n按团队公布的数据，6 月到 10 月，每千次合并的回滚从 4.9 次降到 1.6 次，10 月合并量超过 6 月的 7 倍。这些指标反映同期变化，审批自动化的贡献无法单独衡量。\n",
+      "sources": [
+        {
+          "id": "7",
+          "title": "Anthropic · Our PRs doubled every 45 days. Here's how code review kept up.",
+          "url": "https://claude.dev/blog/our-prs-doubled-every-45-days/"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/002/anthropic-code-review/"
+    },
+    {
+      "id": "langchain-agent-ticketing",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "4. LangChain：用工单交接人与 Agent 的工作",
+      "markdown": "工单能把派单、求助和协作留在同一个地方。人给 Agent 派单，适合客服这类可以逐件验收的工作。后台 Agent 卡在审批或需要协助时，也可以给人建工单。Factory 的 Workstreams 则用工单跟踪主 Agent 和子 Agent 各自负责的工作。\n\n这几种用法共用同一个原则。派单时写清完成条件，求助时说明卡在哪里，拆分长任务时记录每项工作的负责人和进度。\n",
+      "sources": [
+        {
+          "id": "8",
+          "title": "LangChain · The unreasonable effectiveness of ticketing systems for agents",
+          "url": "https://www.langchain.com/blog/unreasonable-effectiveness-of-ticketing-systems-for-agents"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/002/langchain-agent-ticketing/"
+    },
+    {
+      "id": "pi",
+      "kind": "product",
+      "section": "产品与项目",
+      "title": "Pi：脚本可查找工具，兼容无状态 MCP",
+      "markdown": "**1.8.0** 支持无状态 MCP，可以连接拒绝 `initialize` 握手的服务器。**1.9.0** 给 Codemode 增加了 `api()`，脚本可以按需查找工具和命名空间，包括 MCP 提供的工具。\n",
+      "sources": [
+        {
+          "id": "9",
+          "title": "Pi · 1.8.0 发布记录",
+          "url": "https://pi.dev/changelog/releases/1.8.0"
+        },
+        {
+          "id": "10",
+          "title": "Pi · 1.9.0 发布记录",
+          "url": "https://pi.dev/changelog/releases/1.9.0"
+        }
+      ],
+      "open_source": true,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/002/pi/"
+    },
+    {
+      "id": "opencode",
+      "kind": "product",
+      "section": "产品与项目",
+      "title": "OpenCode：MCP 断线重连，多目录共享连接",
+      "markdown": "**v2.4.5** 在 MCP 断线后保留工具列表，下次调用时重连。**v2.4.6** 允许使用 Gemini 原生 API 时，通过 OpenCode 的 `read` 工具直接读取受支持的音视频文件。\n\n**v2.5.0** 让多个打开的目录共享同一远程 MCP 服务的连接。**v2.5.1** 改善了桌面端打开大量标签页时的响应速度。\n",
+      "sources": [
+        {
+          "id": "11",
+          "title": "OpenCode · v2.4.5 发布记录",
+          "url": "https://opencode.ai/changelog/v2.4.5"
+        },
+        {
+          "id": "12",
+          "title": "OpenCode · v2.4.6 发布记录",
+          "url": "https://opencode.ai/changelog/v2.4.6"
+        },
+        {
+          "id": "13",
+          "title": "OpenCode · v2.5.0 发布记录",
+          "url": "https://opencode.ai/changelog/v2.5.0"
+        },
+        {
+          "id": "14",
+          "title": "OpenCode · v2.5.1 发布记录",
+          "url": "https://opencode.ai/changelog/v2.5.1"
+        }
+      ],
+      "open_source": true,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/002/opencode/"
+    },
+    {
+      "id": "visual-guide-to-agent-harnesses",
+      "kind": "reading",
+      "section": "延伸阅读",
+      "title": "A Visual Guide to Agent Harnesses",
+      "markdown": "Maarten Grootendorst 从最小 Agent 循环出发，用图解和源码快照拆解 Pi、OpenCode、Hermes 与 OpenClaw，逐步说明工具、上下文、记忆和会话管理怎样组成 Harness。\n\n适合结合本期专题阅读，观察不同产品把哪些能力放进运行层，以及这些选择如何影响 Agent 的工作方式。\n",
+      "sources": [
+        {
+          "id": "1",
+          "title": "Maarten Grootendorst · A Visual Guide to Agent Harnesses",
+          "url": "https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/002/visual-guide-to-agent-harnesses/"
+    }
+  ],
+  "sources": [
+    {
+      "id": "1",
+      "title": "Maarten Grootendorst · A Visual Guide to Agent Harnesses",
+      "url": "https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses"
+    },
+    {
+      "id": "2",
+      "title": "Microsoft Research · Freehand: The Bitter Lesson Comes to Agent Harnesses",
+      "url": "https://arxiv.org/html/2612.02442v2"
+    },
+    {
+      "id": "3",
+      "title": "Pan 等 · HarnessTax: How Much Does the Harness Matter for Coding Agents?",
+      "url": "https://arxiv.org/html/2612.05657v1"
+    },
+    {
+      "id": "4",
+      "title": "Anthropic · Unhobbling agent harnesses",
+      "url": "https://claude.dev/blog/unhobbling-agent-harnesses/"
+    },
+    {
+      "id": "5",
+      "title": "Cloudflare · Open-sourcing the new security-audit skill",
+      "url": "https://blog.cloudflare.com/new-security-audit-skill"
+    },
+    {
+      "id": "6",
+      "title": "LangChain · Building Persistent Agents",
+      "url": "https://www.langchain.com/blog/building-persistent-agents"
+    },
+    {
+      "id": "7",
+      "title": "Anthropic · Our PRs doubled every 45 days. Here's how code review kept up.",
+      "url": "https://claude.dev/blog/our-prs-doubled-every-45-days/"
+    },
+    {
+      "id": "8",
+      "title": "LangChain · The unreasonable effectiveness of ticketing systems for agents",
+      "url": "https://www.langchain.com/blog/unreasonable-effectiveness-of-ticketing-systems-for-agents"
+    },
+    {
+      "id": "9",
+      "title": "Pi · 1.8.0 发布记录",
+      "url": "https://pi.dev/changelog/releases/1.8.0"
+    },
+    {
+      "id": "10",
+      "title": "Pi · 1.9.0 发布记录",
+      "url": "https://pi.dev/changelog/releases/1.9.0"
+    },
+    {
+      "id": "11",
+      "title": "OpenCode · v2.4.5 发布记录",
+      "url": "https://opencode.ai/changelog/v2.4.5"
+    },
+    {
+      "id": "12",
+      "title": "OpenCode · v2.4.6 发布记录",
+      "url": "https://opencode.ai/changelog/v2.4.6"
+    },
+    {
+      "id": "13",
+      "title": "OpenCode · v2.5.0 发布记录",
+      "url": "https://opencode.ai/changelog/v2.5.0"
+    },
+    {
+      "id": "14",
+      "title": "OpenCode · v2.5.1 发布记录",
+      "url": "https://opencode.ai/changelog/v2.5.1"
+    }
+  ],
+  "url": "/zh-hans/issues/002/",
+  "revision": "c4abe76a037fa5ca56c47c73197b15929ed0ff46e2a3f28fad2306322786aa19"
+}
