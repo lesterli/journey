@@ -1,0 +1,330 @@
+{
+  "schema_version": 1,
+  "id": "003",
+  "language": "zh-hans",
+  "title": "智能体工程周刊 #003｜Agent 时代，如何提升团队交付效率？",
+  "description": "Shopify 的工程师发现，Agent 几分钟就能写完的代码，有时要等几天才能合并。团队能从哪儿省时间？",
+  "published": "2026-12-18T00:00:00+09:00",
+  "updated": "2026-12-18T00:00:00+09:00",
+  "date_precision": "day",
+  "markdown": "# 智能体工程周刊 #003｜Agent 时代，如何提升团队交付效率？\n\n2026 年 12 月 18 日\n\n> 每周五发布，精选值得阅读的工程实践与值得尝试的产品。\n\nShopify 的工程师发现，Agent 几分钟就能写完的代码，有时要等几天才能合并。团队能从哪儿省时间？\n\n## 本期专题\n\n### Agent 时代，如何提升团队交付效率？<sup>[1][2][3][4][5][6][7]</sup>\n\nShopify 的移动应用有 300 多个页面，约 30 名工程师用 12 周完成了重写。Agent 连夜写代码，早上就有一长串合并请求（PR）等着审查。\n\n审查者先看测试覆盖了哪些场景。Addy Osmani 让 Claude Code 模拟了 36 场滑雪比赛，仍漏掉一个问题。冲线后三秒才存分，这时暂停再重开，成绩就丢了。借鉴 pstack 的做法，可以把试玩步骤写成共享技能，把这个场景加进回归测试。\n\nShopify 把 iOS 和 Android 的改动放进同一个 PR，方便对照。Helix 先搭页面骨架，再逐块迁移。每步都要跑测试、比对新旧界面，再由两个 Agent 独立审查，默认交给工程师验收。\n\nTypeform 的草稿 PR 不跑持续集成（CI），送审时再跑。两个分支各自通过测试，合起来却可能出错。团队在 Dragonfly 仓库启用合并队列，先测合并结果，再合入主分支。\n\nAnthropic 的数千个 Agent 共用 GitHub API 配额。有一天，24 小时里有 23 小时触发了限流。在模拟实验中，Opus 5.5 改用只读副本审查代码，把配额留给紧急合并。10 分钟内合入的紧急修复占比从 20% 升至 100%，但有两成审查读到旧代码。\n\n**编辑点评**\n\n找出上周合并最慢的三个 PR，算算等审查、等测试、返工各用了多久。先改最费时的一项，再看交付周期是否缩短、回滚是否增多。\n\n## 工程实践\n\n### 1. 让 Claude Code 先写验收测试，再改代码<sup>[8]</sup>\n\n假设你要换掉登录接口，又希望已登录的用户刷新页面后无须重新登录。可以先把这条要求写成测试。\n\nLydia Hallie 让 Claude Code 写验收测试，自己先读一遍，确认测对了才让它改代码。Claude Code 准备结束这一轮工作时，Stop 钩子会触发检查脚本。提交 PR 后，CI 再跑一遍。\n\n如果 Agent 删掉了检查登录状态的断言，测试也可能通过。可以用 `CODEOWNERS` 给测试和检查脚本指定负责人，再设置分支规则。谁改了这些文件，都得请负责人批准。\n\n### 2. 用 shot-scraper 录下 Agent 的网页操作<sup>[9]</sup>\n\n修好滑雪游戏里丢分的漏洞后，可以给 PR 附一段录像。玩家冲线，暂停，重开，上一局的成绩还在。\n\nSimon Willison 给 shot-scraper 加了录屏命令。Agent 看过 `shot-scraper video --help`，就能用 YAML 写下要在网页上执行的操作。shot-scraper 边执行边录屏。把脚本也附上，审查者就能重跑同一组操作。\n\n### 3. 优化训练速度，20 个 Agent 比 5 个快多少？<sup>[10]</sup>\n\nAnthropic 让两组 Agent 优化同一个模型训练步骤。3 小时后，5 个 Agent 把这一步的速度提高到原来的 1.5 倍，20 个 Agent 提高到 1.9 倍。要达到前一组的提速幅度，后一组只用了一半时间。\n\n能省多少时间，得看任务怎么拆。排查同一类缺陷时，可以让每个 Agent 查一个模块。如果几个 Agent 频繁等对方的结果，或是重复尝试同一个方案，省下的时间就少了。\n\n### 4. Glide 如何防止 Agent 引用过时的决定<sup>[11]</sup>\n\nGlide 的团队早已换了方案，Agent 却只搜到最初那段 Slack 讨论，给出的还是老答案。\n\nGlide 把团队的决定存在 Git 仓库里，每天一份 Markdown 文件，每条记录占一行，注明发言人、日期和出处。团队改了主意，Agent 会保留旧记录，标明它已被取代。下次即便先搜到旧记录，也知道要再查最新决定。\n\n### 5. Databricks 让不同 Agent 按同一口径统计活跃客户<sup>[12]</sup>\n\n过去 30 天登录过就算活跃，还是得下过单才算？如果两个 Agent 各自参考了不同的历史查询，算出来的活跃客户数就可能不一样。\n\nDatabricks 的 Unity Ontology 会从历史查询中归纳规则。业务团队可以在 Unity Catalog 中明确指标口径。两种定义有出入时，OntoRank 会把团队确认过的定义排在前面。\n\n### 6. 用 LangSmith Chat 追查客服转人工的原因<sup>[13]</sup>\n\n“这张工单为什么转给了人工？”过去，LangSmith Chat 可以查这一次的运行记录。现在，LangChain 把 Chat 和 Engine 合并了，可以让它定期分析转人工的工单，找出常见原因。\n\n同一个 Slack 讨论串里，Engine 按人分开会话。同事刚查过生产数据，你接着问，Engine 也只能查询你有权访问的环境。\n\n每次执行定时任务前，Engine 都会核对发起人的权限。权限撤销后，任务随之删除，原讨论串里会收到通知。\n\n团队用 61 项任务评测改动。比如 Engine 回复“已设置告警”，评测程序就去系统里查有没有这条告警。\n\n## 产品与项目\n\n### Pi<sup>[14]</sup>\n\n1.10.0 支持 GPT-6.3 Astra。若扩展依赖 `codemode` 的 `reachesTools` 来延迟注册工具，需改用 `pi.registerPendingNamespace()`。\n\n### Orca<sup>[15]</sup>\n\n无需新开对话，就能切换已安装的 Agent。在 Claude 和 Codex 的聊天窗口里，还能直接操作 MCP 应用，例如全屏查看图表、保存文件。\n\n## 社区投稿\n\n### MCPX<sup>[16]</sup>\n\nMCPX 让 ChatGPT、Claude 等客户端通过 MCP 在授权的本地项目里读写代码、查看改动和运行测试。\n\n感谢 @Anagnoraxis 推荐。\n\n## 延伸阅读\n\n### 哈佛大学工作论文｜PR 多了，合并要等多久？<sup>[17]</sup>\n\nFiona Chen 和 James Stratton 分析了 655 家企业的协作记录。他们估计，在已使用 AI 编程助手的基础上，引入编程 Agent 一年后，人均每月新建的 PR 数量增加了 35.7%。从请求审查到合并，平均用时延长了 56.1%。\n\n假设周一上午发出审查请求，周二上午才有人打开 PR。这一天也算在内。单凭 56.1% 这个数字，看不出审查者多花了多少工时，也推算不出从提出需求到上线要多久。\n\n## 关于本刊\n\n智能体工程周刊关注团队如何构建、评测和使用 Agent，也介绍具身智能的工程应用、开源项目和商业产品。每周五发布，欢迎推荐文章、项目和实践案例。公众号封面插画选自 Shopify Engineering 的 Helix 一文。\n\n## 参考链接\n\n[1] Shopify · How we rebuilt the Shopify app in 12 weeks  \nhttps://shopify.engineering/shopify-app-rebuild\n\n[2] Addy Osmani · How I use Claude Code to build apps  \nhttps://x.com/addyosmani/status/2132737146096353512\n\n[3] pstack · Verify the result and open a PR  \nhttps://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/docs/guide/06-verify-and-ship.md\n\n[4] pstack · Make it yours  \nhttps://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/docs/guide/09-make-it-yours.md\n\n[5] Shopify · Helix: The internal tool powering our Shopify app’s native migration  \nhttps://shopify.engineering/helix\n\n[6] Typeform · High trust, high agency: inside our software factory  \nhttps://medium.com/typeforms-engineering-blog/high-trust-high-agency-inside-our-software-factory-af8eff3f7e92\n\n[7] Anthropic · The political economy of multi-agent governance  \nhttps://www.anthropic.com/research/multi-agent-governance\n\n[8] Lydia Hallie · Rethinking Claude Code best practices  \nhttps://claude.dev/blog/rethinking-claude-code-best-practices/\n\n[9] Simon Willison · shot-scraper video, to help agents make videos of their work  \nhttps://simonwillison.net/2026/Dec/13/shot-scraper-video/\n\n[10] Anthropic · Evidence from scaling agents at Anthropic  \nhttps://www.anthropic.com/institute/scaling-agents\n\n[11] Glide · Giving Our Agents the Tacit Knowledge of a Teammate  \nhttps://www.glideapps.com/blog/giving-our-agents-the-tacit-knowledge-of-a-teammate\n\n[12] Databricks · Introducing Unity Ontology: the open, governed context layer for enterprise AI  \nhttps://www.databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai\n\n[13] LangChain · How we rebuilt LangSmith Chat into a persistent agent  \nhttps://www.langchain.com/blog/how-we-rebuilt-langsmith-chat-into-a-persistent-agent\n\n[14] Pi Changelog  \nhttps://pi.dev/changelog\n\n[15] Orca Changelog  \nhttps://orca.dev/changelog\n\n[16] MCPX · opentokenz/mcpx  \nhttps://github.com/opentokenz/mcpx\n\n[17] Fiona Chen 与 James Stratton · Artificial Intelligence in the Firm: Bottlenecks in Software Production  \nhttps://fion.ac/jellyfish.pdf\n",
+  "entries": [
+    {
+      "id": "feature",
+      "kind": "engineering",
+      "section": "本期专题",
+      "title": "Agent 时代，如何提升团队交付效率？",
+      "markdown": "Shopify 的移动应用有 300 多个页面，约 30 名工程师用 12 周完成了重写。Agent 连夜写代码，早上就有一长串合并请求（PR）等着审查。\n\n审查者先看测试覆盖了哪些场景。Addy Osmani 让 Claude Code 模拟了 36 场滑雪比赛，仍漏掉一个问题。冲线后三秒才存分，这时暂停再重开，成绩就丢了。借鉴 pstack 的做法，可以把试玩步骤写成共享技能，把这个场景加进回归测试。\n\nShopify 把 iOS 和 Android 的改动放进同一个 PR，方便对照。Helix 先搭页面骨架，再逐块迁移。每步都要跑测试、比对新旧界面，再由两个 Agent 独立审查，默认交给工程师验收。\n\nTypeform 的草稿 PR 不跑持续集成（CI），送审时再跑。两个分支各自通过测试，合起来却可能出错。团队在 Dragonfly 仓库启用合并队列，先测合并结果，再合入主分支。\n\nAnthropic 的数千个 Agent 共用 GitHub API 配额。有一天，24 小时里有 23 小时触发了限流。在模拟实验中，Opus 5.5 改用只读副本审查代码，把配额留给紧急合并。10 分钟内合入的紧急修复占比从 20% 升至 100%，但有两成审查读到旧代码。\n\n**编辑点评**\n\n找出上周合并最慢的三个 PR，算算等审查、等测试、返工各用了多久。先改最费时的一项，再看交付周期是否缩短、回滚是否增多。\n",
+      "sources": [
+        {
+          "id": "1",
+          "title": "Shopify · How we rebuilt the Shopify app in 12 weeks",
+          "url": "https://shopify.engineering/shopify-app-rebuild"
+        },
+        {
+          "id": "2",
+          "title": "Addy Osmani · How I use Claude Code to build apps",
+          "url": "https://x.com/addyosmani/status/2132737146096353512"
+        },
+        {
+          "id": "3",
+          "title": "pstack · Verify the result and open a PR",
+          "url": "https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/docs/guide/06-verify-and-ship.md"
+        },
+        {
+          "id": "4",
+          "title": "pstack · Make it yours",
+          "url": "https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/docs/guide/09-make-it-yours.md"
+        },
+        {
+          "id": "5",
+          "title": "Shopify · Helix: The internal tool powering our Shopify app’s native migration",
+          "url": "https://shopify.engineering/helix"
+        },
+        {
+          "id": "6",
+          "title": "Typeform · High trust, high agency: inside our software factory",
+          "url": "https://medium.com/typeforms-engineering-blog/high-trust-high-agency-inside-our-software-factory-af8eff3f7e92"
+        },
+        {
+          "id": "7",
+          "title": "Anthropic · The political economy of multi-agent governance",
+          "url": "https://www.anthropic.com/research/multi-agent-governance"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/003/feature/"
+    },
+    {
+      "id": "8a87dc44398f8e832463",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "1. 让 Claude Code 先写验收测试，再改代码",
+      "markdown": "假设你要换掉登录接口，又希望已登录的用户刷新页面后无须重新登录。可以先把这条要求写成测试。\n\nLydia Hallie 让 Claude Code 写验收测试，自己先读一遍，确认测对了才让它改代码。Claude Code 准备结束这一轮工作时，Stop 钩子会触发检查脚本。提交 PR 后，CI 再跑一遍。\n\n如果 Agent 删掉了检查登录状态的断言，测试也可能通过。可以用 `CODEOWNERS` 给测试和检查脚本指定负责人，再设置分支规则。谁改了这些文件，都得请负责人批准。\n",
+      "sources": [
+        {
+          "id": "8",
+          "title": "Lydia Hallie · Rethinking Claude Code best practices",
+          "url": "https://claude.dev/blog/rethinking-claude-code-best-practices/"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/003/8a87dc44398f8e832463/"
+    },
+    {
+      "id": "c080168af43115891d8f",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "2. 用 shot-scraper 录下 Agent 的网页操作",
+      "markdown": "修好滑雪游戏里丢分的漏洞后，可以给 PR 附一段录像。玩家冲线，暂停，重开，上一局的成绩还在。\n\nSimon Willison 给 shot-scraper 加了录屏命令。Agent 看过 `shot-scraper video --help`，就能用 YAML 写下要在网页上执行的操作。shot-scraper 边执行边录屏。把脚本也附上，审查者就能重跑同一组操作。\n",
+      "sources": [
+        {
+          "id": "9",
+          "title": "Simon Willison · shot-scraper video, to help agents make videos of their work",
+          "url": "https://simonwillison.net/2026/Dec/13/shot-scraper-video/"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/003/c080168af43115891d8f/"
+    },
+    {
+      "id": "reading-0bd92d5ec199",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "3. 优化训练速度，20 个 Agent 比 5 个快多少？",
+      "markdown": "Anthropic 让两组 Agent 优化同一个模型训练步骤。3 小时后，5 个 Agent 把这一步的速度提高到原来的 1.5 倍，20 个 Agent 提高到 1.9 倍。要达到前一组的提速幅度，后一组只用了一半时间。\n\n能省多少时间，得看任务怎么拆。排查同一类缺陷时，可以让每个 Agent 查一个模块。如果几个 Agent 频繁等对方的结果，或是重复尝试同一个方案，省下的时间就少了。\n",
+      "sources": [
+        {
+          "id": "10",
+          "title": "Anthropic · Evidence from scaling agents at Anthropic",
+          "url": "https://www.anthropic.com/institute/scaling-agents"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/003/reading-0bd92d5ec199/"
+    },
+    {
+      "id": "reading-68782d13b0ce",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "4. Glide 如何防止 Agent 引用过时的决定",
+      "markdown": "Glide 的团队早已换了方案，Agent 却只搜到最初那段 Slack 讨论，给出的还是老答案。\n\nGlide 把团队的决定存在 Git 仓库里，每天一份 Markdown 文件，每条记录占一行，注明发言人、日期和出处。团队改了主意，Agent 会保留旧记录，标明它已被取代。下次即便先搜到旧记录，也知道要再查最新决定。\n",
+      "sources": [
+        {
+          "id": "11",
+          "title": "Glide · Giving Our Agents the Tacit Knowledge of a Teammate",
+          "url": "https://www.glideapps.com/blog/giving-our-agents-the-tacit-knowledge-of-a-teammate"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/003/reading-68782d13b0ce/"
+    },
+    {
+      "id": "reading-392bab61b5b9",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "5. Databricks 让不同 Agent 按同一口径统计活跃客户",
+      "markdown": "过去 30 天登录过就算活跃，还是得下过单才算？如果两个 Agent 各自参考了不同的历史查询，算出来的活跃客户数就可能不一样。\n\nDatabricks 的 Unity Ontology 会从历史查询中归纳规则。业务团队可以在 Unity Catalog 中明确指标口径。两种定义有出入时，OntoRank 会把团队确认过的定义排在前面。\n",
+      "sources": [
+        {
+          "id": "12",
+          "title": "Databricks · Introducing Unity Ontology: the open, governed context layer for enterprise AI",
+          "url": "https://www.databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/003/reading-392bab61b5b9/"
+    },
+    {
+      "id": "58926af85402ff21045b",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "6. 用 LangSmith Chat 追查客服转人工的原因",
+      "markdown": "“这张工单为什么转给了人工？”过去，LangSmith Chat 可以查这一次的运行记录。现在，LangChain 把 Chat 和 Engine 合并了，可以让它定期分析转人工的工单，找出常见原因。\n\n同一个 Slack 讨论串里，Engine 按人分开会话。同事刚查过生产数据，你接着问，Engine 也只能查询你有权访问的环境。\n\n每次执行定时任务前，Engine 都会核对发起人的权限。权限撤销后，任务随之删除，原讨论串里会收到通知。\n\n团队用 61 项任务评测改动。比如 Engine 回复“已设置告警”，评测程序就去系统里查有没有这条告警。\n",
+      "sources": [
+        {
+          "id": "13",
+          "title": "LangChain · How we rebuilt LangSmith Chat into a persistent agent",
+          "url": "https://www.langchain.com/blog/how-we-rebuilt-langsmith-chat-into-a-persistent-agent"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/003/58926af85402ff21045b/"
+    },
+    {
+      "id": "pi",
+      "kind": "product",
+      "section": "产品与项目",
+      "title": "Pi",
+      "markdown": "1.10.0 支持 GPT-6.3 Astra。若扩展依赖 `codemode` 的 `reachesTools` 来延迟注册工具，需改用 `pi.registerPendingNamespace()`。\n",
+      "sources": [
+        {
+          "id": "14",
+          "title": "Pi Changelog",
+          "url": "https://pi.dev/changelog"
+        }
+      ],
+      "open_source": true,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/003/pi/"
+    },
+    {
+      "id": "orca",
+      "kind": "product",
+      "section": "产品与项目",
+      "title": "Orca",
+      "markdown": "无需新开对话，就能切换已安装的 Agent。在 Claude 和 Codex 的聊天窗口里，还能直接操作 MCP 应用，例如全屏查看图表、保存文件。\n",
+      "sources": [
+        {
+          "id": "15",
+          "title": "Orca Changelog",
+          "url": "https://orca.dev/changelog"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/003/orca/"
+    },
+    {
+      "id": "6c0f36c37b707cbe4c9b",
+      "kind": "product",
+      "section": "社区投稿",
+      "title": "MCPX",
+      "markdown": "MCPX 让 ChatGPT、Claude 等客户端通过 MCP 在授权的本地项目里读写代码、查看改动和运行测试。\n\n感谢 @Anagnoraxis 推荐。\n",
+      "sources": [
+        {
+          "id": "16",
+          "title": "MCPX · opentokenz/mcpx",
+          "url": "https://github.com/opentokenz/mcpx"
+        }
+      ],
+      "open_source": true,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/003/6c0f36c37b707cbe4c9b/"
+    },
+    {
+      "id": "reading-171acb28f6a0",
+      "kind": "reading",
+      "section": "延伸阅读",
+      "title": "哈佛大学工作论文｜PR 多了，合并要等多久？",
+      "markdown": "Fiona Chen 和 James Stratton 分析了 655 家企业的协作记录。他们估计，在已使用 AI 编程助手的基础上，引入编程 Agent 一年后，人均每月新建的 PR 数量增加了 35.7%。从请求审查到合并，平均用时延长了 56.1%。\n\n假设周一上午发出审查请求，周二上午才有人打开 PR。这一天也算在内。单凭 56.1% 这个数字，看不出审查者多花了多少工时，也推算不出从提出需求到上线要多久。\n",
+      "sources": [
+        {
+          "id": "17",
+          "title": "Fiona Chen 与 James Stratton · Artificial Intelligence in the Firm: Bottlenecks in Software Production",
+          "url": "https://fion.ac/jellyfish.pdf"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/003/reading-171acb28f6a0/"
+    }
+  ],
+  "sources": [
+    {
+      "id": "1",
+      "title": "Shopify · How we rebuilt the Shopify app in 12 weeks",
+      "url": "https://shopify.engineering/shopify-app-rebuild"
+    },
+    {
+      "id": "2",
+      "title": "Addy Osmani · How I use Claude Code to build apps",
+      "url": "https://x.com/addyosmani/status/2132737146096353512"
+    },
+    {
+      "id": "3",
+      "title": "pstack · Verify the result and open a PR",
+      "url": "https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/docs/guide/06-verify-and-ship.md"
+    },
+    {
+      "id": "4",
+      "title": "pstack · Make it yours",
+      "url": "https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/docs/guide/09-make-it-yours.md"
+    },
+    {
+      "id": "5",
+      "title": "Shopify · Helix: The internal tool powering our Shopify app’s native migration",
+      "url": "https://shopify.engineering/helix"
+    },
+    {
+      "id": "6",
+      "title": "Typeform · High trust, high agency: inside our software factory",
+      "url": "https://medium.com/typeforms-engineering-blog/high-trust-high-agency-inside-our-software-factory-af8eff3f7e92"
+    },
+    {
+      "id": "7",
+      "title": "Anthropic · The political economy of multi-agent governance",
+      "url": "https://www.anthropic.com/research/multi-agent-governance"
+    },
+    {
+      "id": "8",
+      "title": "Lydia Hallie · Rethinking Claude Code best practices",
+      "url": "https://claude.dev/blog/rethinking-claude-code-best-practices/"
+    },
+    {
+      "id": "9",
+      "title": "Simon Willison · shot-scraper video, to help agents make videos of their work",
+      "url": "https://simonwillison.net/2026/Dec/13/shot-scraper-video/"
+    },
+    {
+      "id": "10",
+      "title": "Anthropic · Evidence from scaling agents at Anthropic",
+      "url": "https://www.anthropic.com/institute/scaling-agents"
+    },
+    {
+      "id": "11",
+      "title": "Glide · Giving Our Agents the Tacit Knowledge of a Teammate",
+      "url": "https://www.glideapps.com/blog/giving-our-agents-the-tacit-knowledge-of-a-teammate"
+    },
+    {
+      "id": "12",
+      "title": "Databricks · Introducing Unity Ontology: the open, governed context layer for enterprise AI",
+      "url": "https://www.databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai"
+    },
+    {
+      "id": "13",
+      "title": "LangChain · How we rebuilt LangSmith Chat into a persistent agent",
+      "url": "https://www.langchain.com/blog/how-we-rebuilt-langsmith-chat-into-a-persistent-agent"
+    },
+    {
+      "id": "14",
+      "title": "Pi Changelog",
+      "url": "https://pi.dev/changelog"
+    },
+    {
+      "id": "15",
+      "title": "Orca Changelog",
+      "url": "https://orca.dev/changelog"
+    },
+    {
+      "id": "16",
+      "title": "MCPX · opentokenz/mcpx",
+      "url": "https://github.com/opentokenz/mcpx"
+    },
+    {
+      "id": "17",
+      "title": "Fiona Chen 与 James Stratton · Artificial Intelligence in the Firm: Bottlenecks in Software Production",
+      "url": "https://fion.ac/jellyfish.pdf"
+    }
+  ],
+  "url": "/zh-hans/issues/003/",
+  "revision": "48bd2c93999cdbf6f6051af72afbfafdf6e89106c43eab182166deec2b8e4278"
+}
