@@ -2,6 +2,12 @@
 import Layout from "../layouts/Layout.astro";
 import { issues, latest, issueTitle, dateLabel } from "../lib/content";
 const archive = issues.slice(1);
+
+function excerpt(markdown: string) {
+  const paragraphs = markdown.split("\n\n");
+  const text = paragraphs.find((p) => p.length > 65) ?? paragraphs[0];
+  return text.replace(/\*\*|`/g, "");
+}
 ---
 
 <Layout
@@ -38,12 +44,7 @@ const archive = issues.slice(1);
           <h3>
             <a href={entry.url}>{entry.title.replace(/^\d+\.\s*/, "")}</a>
           </h3>
-          <p>
-            {entry.markdown
-              .split("\n\n")
-              .find((p) => p.length > 65)
-              ?.replace(/\*\*/g, "")}
-          </p>
+          <p>{excerpt(entry.markdown)}</p>
           <a class="read-entry" href={entry.sources[0].url}>
             阅读原文 <span aria-hidden="true">↗</span>
           </a>
