@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "id": "004",
+  "language": "zh-hans",
+  "title": "智能体工程周刊 #004｜如何搭建 AI Native 团队的协作基础设施？",
+  "description": "让任务可以交接，让能力可以共享，让权限与责任清晰。",
+  "published": "2026-12-25T00:00:00+09:00",
+  "updated": "2026-12-25T00:00:00+09:00",
+  "date_precision": "day",
+  "markdown": "# 智能体工程周刊 #004｜如何搭建 AI Native 团队的协作基础设施？\n\n### 让任务可以交接，让能力可以共享，让权限与责任清晰。\n\n开发 Grok Build 的 Android 客户端时，两名工程师和七组 Agent 一个月合并了 6,806 个 PR。每组 Agent 负责一个目录或子系统。共享看板列出哪些改动正在做，哪些可以合并，哪些还在等工程师拍板。中低风险的改动由 Agent 自行交付。遇到高风险改动或涉及产品取舍时，交给工程师决定。<sup>[[1]](#source-1)</sup>\n\n在 Uber，数千名员工把工作经验写成了 7,000 多个 Skills，每月调用超过 130 万次。<sup>[[2]](#source-2)</sup>比如，早期用 Vibe 搭建的内部应用一打开就查询数据，经常超时。平台团队加了缓存，更新了相关 Skills，所有应用都用上了这项改进。员工可以共享应用，但每个人仍然只能查到自己有权查看的数据。<sup>[[3]](#source-3)</sup>\n\n用 Pi Roam 发个链接，就能邀请同事加入 Agent 的会话，实时查看进展。团队还可以按角色设置访问权限。<sup>[[4]](#source-4)</sup>Orca 则让 Agent 加入团队已有的讨论。比如，同事在飞书群里转发了用户反馈和截图，Orca Bot 就能直接读取其中的文字和图片，不用再转述一遍。<sup>[[5]](#source-5)</sup>\n\n共享会话方便大家一起解决眼前的问题。等到第二天换人接手，总不能让同事从头翻一遍聊天记录。\n\n> **进度只在你和 Agent 的对话里，同事怎么接手？**\n>\n> 让 Agent 把进度和验证结果写进工单，注明下一步由谁负责。\n\n## 工程实践\n\n### 1. 团队共用一个编码 Agent，PR 该署谁的名？<sup>[6]</sup>\n\nLangChain 用 LangSmith Managed Agents 搭了个编码助手。团队成员可以在 Slack 里请它修 Bug。代码改好后，它会等人批准，再创建 PR。\n\n如果团队共用一个服务账号，所有 PR 都记在这个账号名下。也可以让每个人分别授权 Agent 访问 GitHub。这样一来，谁提的请求，PR 就署谁的名，Agent 也只能访问这个人有权访问的仓库。\n\n每段对话都有自己的沙箱。两个人同时让 Agent 改同一个文件，操作的是两份独立的副本。要是 PR 里多了一处意料之外的改动，还可以回看 Agent 当时调了哪些工具。\n\n### 2. ChatGPT 的回答还没写完，滑块就能拖了<sup>[7]</sup>\n\nChatGPT 的回答里出现了一个滑块。你刚把它拖到一半，下一段内容就出来了。怎样才能让滑块留在原地？\n\n在 OpenAI 的 Intelligent UI 里，模型用 JSX 组合界面，在每个控件出现前就能写好它的交互逻辑。服务端编译器临时补齐还没闭合的标签，客户端就能先画出滑块。等其余内容陆续传来，客户端会记住你拖到的位置，只更新有变化的部分。\n\n早期压测中，这套系统让服务端 CPU 用量增加了一倍多。OpenAI 让多个 Codex Agent 并行查找瓶颈，工程师用几天时间做了数十项优化。上线时，额外的 CPU 开销已降到百分之几。\n\n### 3. 让 Opus 5.6 优化性能，先说清怎样才算快<sup>[8]</sup>\n\nPython-Markdown 把长文档转成 HTML 时很慢。Anthropic 请两个版本的 Opus 先测一遍，找出最慢的环节，改完再报出前后两次的耗时。只有速度明显提升、所有测试都通过，才能保留改动。\n\n瓶颈出在链接密集的段落。每处理完一个链接，程序就得把整段从头再读一遍。两个模型都不能联网，推理强度都设为中等。Opus 5.6 五次都找到了这个问题。Opus 5.5 只找到两次，另外三次优化了影响较小的脚注功能。\n\n作者还建议按风险决定测几遍。改一行文案，通过的测试不必反复跑。遇到难以复现的 Bug 或风险较高的数据迁移，再让模型多查几轮。\n\n## 产品与项目\n\n### Pi<sup>[9]</sup>\n\nPi 团队用 1,000 行提示词测试，按 ↑ 键的响应时间从 365 毫秒降到 0.5 毫秒。现在也可以在 `models.json` 里配置分类模型和图像模型。\n\n### OpenCode<sup>[10]</sup>\n\n如果用过实验性的 `env_secrets` 功能，请在升级到 v2.6.7 前备份密钥。升级会删除已保存的值。桌面端也已改用 Rune，可自动迁移 v2.5.1 的数据。\n\n### Orca<sup>[11]</sup>\n\n在「设置 → 聊天」里开启后台压缩，Orca 就会趁 Agent 工作时整理对话摘要。如果启用了自动切换账号，当前账号用完额度后，部分对话和终端还能接着运行。\n\n## 延伸阅读\n\n### Boris Cherny：当软件开发快过规划<sup>[12]</sup>\n\nBoris Cherny 回忆，Claude Code 团队起初按半年做产品规划。第一份计划里的工作，团队花了 4～6 个月做完。第二份只用了 2～3 个月，第三份只用了一个月。\n\n在他看来，把想法做成软件，有时比决定下一步做什么还快。如今，团队先定下目标和大方向，再由个人和小组决定具体怎么做。工程师把更多时间花在想清楚要解决什么问题、怎么验证自己的判断上。\n\n## 关于本刊\n\n智能体工程周刊关注 Agent 工程实践、评测进展及具身智能的工程应用，也介绍值得尝试的开源项目和商业产品。每周五发布，欢迎推荐文章、项目和真实案例。\n\n## 参考链接\n\n[1] Bringing order to agents: 6,806 PRs in a month for Android  \nhttps://grok.com/news/how-we-built-grok-android\n\n[2] @praveenTweets · From AI-Assisted to an AI-Native Company: Uber’s 2026 Journey  \nhttps://x.com/praveentweets/status/2135804411939373299\n\n[3] From Prompt to Solution: The Platform Behind 30,000 AI-Built Apps at Uber  \nhttps://www.uber.com/us/en/blog/ai-vibe-coding\n\n[4] Pi Goes Roaming  \nhttps://earendil.com/posts/pi-roam\n\n[5] Orca 1.4.315 — Organize Bots into folders and send video notes  \nhttps://orca.dev/changelog/1-4-315\n\n[6] How to build a company coding agent  \nhttps://www.langchain.com/blog/how-to-build-a-company-coding-agent\n\n[7] How we built Intelligent UI in ChatGPT  \nhttps://openai.com/index/how-we-built-intelligent-ui\n\n[8] Getting the most out of Opus 5.6  \nhttps://claude.dev/blog/getting-the-most-out-of-opus-5-6\n\n[9] Pi Changelog  \nhttps://pi.dev/changelog\n\n[10] OpenCode Changelog  \nhttps://opencode.ai/changelog\n\n[11] Orca Changelog  \nhttps://orca.dev/changelog\n\n[12] Boris Cherny：当软件开发快过规划  \nhttps://borischerny.com/ai/2026/12/21/software-singularity.html\n",
+  "entries": [
+    {
+      "id": "feature",
+      "kind": "engineering",
+      "section": "本期专题",
+      "title": "如何搭建 AI Native 团队的协作基础设施？",
+      "markdown": "**让任务可以交接，让能力可以共享，让权限与责任清晰。**\n\n开发 Grok Build 的 Android 客户端时，两名工程师和七组 Agent 一个月合并了 6,806 个 PR。每组 Agent 负责一个目录或子系统。共享看板列出哪些改动正在做，哪些可以合并，哪些还在等工程师拍板。中低风险的改动由 Agent 自行交付。遇到高风险改动或涉及产品取舍时，交给工程师决定。<sup>[1]</sup>\n\n在 Uber，数千名员工把工作经验写成了 7,000 多个 Skills，每月调用超过 130 万次。<sup>[2]</sup>比如，早期用 Vibe 搭建的内部应用一打开就查询数据，经常超时。平台团队加了缓存，更新了相关 Skills，所有应用都用上了这项改进。员工可以共享应用，但每个人仍然只能查到自己有权查看的数据。<sup>[3]</sup>\n\n用 Pi Roam 发个链接，就能邀请同事加入 Agent 的会话，实时查看进展。团队还可以按角色设置访问权限。<sup>[4]</sup>Orca 则让 Agent 加入团队已有的讨论。比如，同事在飞书群里转发了用户反馈和截图，Orca Bot 就能直接读取其中的文字和图片，不用再转述一遍。<sup>[5]</sup>\n\n共享会话方便大家一起解决眼前的问题。等到第二天换人接手，总不能让同事从头翻一遍聊天记录。\n\n> **进度只在你和 Agent 的对话里，同事怎么接手？**\n>\n> 让 Agent 把进度和验证结果写进工单，注明下一步由谁负责。\n",
+      "sources": [
+        {
+          "id": "1",
+          "title": "Bringing order to agents: 6,806 PRs in a month for Android",
+          "url": "https://grok.com/news/how-we-built-grok-android"
+        },
+        {
+          "id": "2",
+          "title": "@praveenTweets · From AI-Assisted to an AI-Native Company: Uber’s 2026 Journey",
+          "url": "https://x.com/praveentweets/status/2135804411939373299"
+        },
+        {
+          "id": "3",
+          "title": "From Prompt to Solution: The Platform Behind 30,000 AI-Built Apps at Uber",
+          "url": "https://www.uber.com/us/en/blog/ai-vibe-coding"
+        },
+        {
+          "id": "4",
+          "title": "Pi Goes Roaming",
+          "url": "https://earendil.com/posts/pi-roam"
+        },
+        {
+          "id": "5",
+          "title": "Orca 1.4.315 — Organize Bots into folders and send video notes",
+          "url": "https://orca.dev/changelog/1-4-315"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/004/feature/"
+    },
+    {
+      "id": "392041a5ebb335fd8d55",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "1. 团队共用一个编码 Agent，PR 该署谁的名？",
+      "markdown": "LangChain 用 LangSmith Managed Agents 搭了个编码助手。团队成员可以在 Slack 里请它修 Bug。代码改好后，它会等人批准，再创建 PR。\n\n如果团队共用一个服务账号，所有 PR 都记在这个账号名下。也可以让每个人分别授权 Agent 访问 GitHub。这样一来，谁提的请求，PR 就署谁的名，Agent 也只能访问这个人有权访问的仓库。\n\n每段对话都有自己的沙箱。两个人同时让 Agent 改同一个文件，操作的是两份独立的副本。要是 PR 里多了一处意料之外的改动，还可以回看 Agent 当时调了哪些工具。\n",
+      "sources": [
+        {
+          "id": "6",
+          "title": "How to build a company coding agent",
+          "url": "https://www.langchain.com/blog/how-to-build-a-company-coding-agent"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/004/392041a5ebb335fd8d55/"
+    },
+    {
+      "id": "88243b2551bd3a7bd598",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "2. ChatGPT 的回答还没写完，滑块就能拖了",
+      "markdown": "ChatGPT 的回答里出现了一个滑块。你刚把它拖到一半，下一段内容就出来了。怎样才能让滑块留在原地？\n\n在 OpenAI 的 Intelligent UI 里，模型用 JSX 组合界面，在每个控件出现前就能写好它的交互逻辑。服务端编译器临时补齐还没闭合的标签，客户端就能先画出滑块。等其余内容陆续传来，客户端会记住你拖到的位置，只更新有变化的部分。\n\n早期压测中，这套系统让服务端 CPU 用量增加了一倍多。OpenAI 让多个 Codex Agent 并行查找瓶颈，工程师用几天时间做了数十项优化。上线时，额外的 CPU 开销已降到百分之几。\n",
+      "sources": [
+        {
+          "id": "7",
+          "title": "How we built Intelligent UI in ChatGPT",
+          "url": "https://openai.com/index/how-we-built-intelligent-ui"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/004/88243b2551bd3a7bd598/"
+    },
+    {
+      "id": "9eb53f07b39bb8fc0a4d",
+      "kind": "engineering",
+      "section": "工程实践",
+      "title": "3. 让 Opus 5.6 优化性能，先说清怎样才算快",
+      "markdown": "Python-Markdown 把长文档转成 HTML 时很慢。Anthropic 请两个版本的 Opus 先测一遍，找出最慢的环节，改完再报出前后两次的耗时。只有速度明显提升、所有测试都通过，才能保留改动。\n\n瓶颈出在链接密集的段落。每处理完一个链接，程序就得把整段从头再读一遍。两个模型都不能联网，推理强度都设为中等。Opus 5.6 五次都找到了这个问题。Opus 5.5 只找到两次，另外三次优化了影响较小的脚注功能。\n\n作者还建议按风险决定测几遍。改一行文案，通过的测试不必反复跑。遇到难以复现的 Bug 或风险较高的数据迁移，再让模型多查几轮。\n",
+      "sources": [
+        {
+          "id": "8",
+          "title": "Getting the most out of Opus 5.6",
+          "url": "https://claude.dev/blog/getting-the-most-out-of-opus-5-6"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/004/9eb53f07b39bb8fc0a4d/"
+    },
+    {
+      "id": "pi",
+      "kind": "product",
+      "section": "产品与项目",
+      "title": "Pi",
+      "markdown": "Pi 团队用 1,000 行提示词测试，按 ↑ 键的响应时间从 365 毫秒降到 0.5 毫秒。现在也可以在 `models.json` 里配置分类模型和图像模型。\n",
+      "sources": [
+        {
+          "id": "9",
+          "title": "Pi Changelog",
+          "url": "https://pi.dev/changelog"
+        }
+      ],
+      "open_source": true,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/004/pi/"
+    },
+    {
+      "id": "opencode",
+      "kind": "product",
+      "section": "产品与项目",
+      "title": "OpenCode",
+      "markdown": "如果用过实验性的 `env_secrets` 功能，请在升级到 v2.6.7 前备份密钥。升级会删除已保存的值。桌面端也已改用 Rune，可自动迁移 v2.5.1 的数据。\n",
+      "sources": [
+        {
+          "id": "10",
+          "title": "OpenCode Changelog",
+          "url": "https://opencode.ai/changelog"
+        }
+      ],
+      "open_source": true,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/004/opencode/"
+    },
+    {
+      "id": "orca",
+      "kind": "product",
+      "section": "产品与项目",
+      "title": "Orca",
+      "markdown": "在「设置 → 聊天」里开启后台压缩，Orca 就会趁 Agent 工作时整理对话摘要。如果启用了自动切换账号，当前账号用完额度后，部分对话和终端还能接着运行。\n",
+      "sources": [
+        {
+          "id": "11",
+          "title": "Orca Changelog",
+          "url": "https://orca.dev/changelog"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/004/orca/"
+    },
+    {
+      "id": "reading-d1ae67130d7c",
+      "kind": "reading",
+      "section": "延伸阅读",
+      "title": "Boris Cherny：当软件开发快过规划",
+      "markdown": "Boris Cherny 回忆，Claude Code 团队起初按半年做产品规划。第一份计划里的工作，团队花了 4～6 个月做完。第二份只用了 2～3 个月，第三份只用了一个月。\n\n在他看来，把想法做成软件，有时比决定下一步做什么还快。如今，团队先定下目标和大方向，再由个人和小组决定具体怎么做。工程师把更多时间花在想清楚要解决什么问题、怎么验证自己的判断上。\n",
+      "sources": [
+        {
+          "id": "12",
+          "title": "Boris Cherny：当软件开发快过规划",
+          "url": "https://borischerny.com/ai/2026/12/21/software-singularity.html"
+        }
+      ],
+      "open_source": null,
+      "sponsorship": "undisclosed",
+      "verification": "source-reported",
+      "url": "/zh-hans/entries/004/reading-d1ae67130d7c/"
+    }
+  ],
+  "sources": [
+    {
+      "id": "1",
+      "title": "Bringing order to agents: 6,806 PRs in a month for Android",
+      "url": "https://grok.com/news/how-we-built-grok-android"
+    },
+    {
+      "id": "2",
+      "title": "@praveenTweets · From AI-Assisted to an AI-Native Company: Uber’s 2026 Journey",
+      "url": "https://x.com/praveentweets/status/2135804411939373299"
+    },
+    {
+      "id": "3",
+      "title": "From Prompt to Solution: The Platform Behind 30,000 AI-Built Apps at Uber",
+      "url": "https://www.uber.com/us/en/blog/ai-vibe-coding"
+    },
+    {
+      "id": "4",
+      "title": "Pi Goes Roaming",
+      "url": "https://earendil.com/posts/pi-roam"
+    },
+    {
+      "id": "5",
+      "title": "Orca 1.4.315 — Organize Bots into folders and send video notes",
+      "url": "https://orca.dev/changelog/1-4-315"
+    },
+    {
+      "id": "6",
+      "title": "How to build a company coding agent",
+      "url": "https://www.langchain.com/blog/how-to-build-a-company-coding-agent"
+    },
+    {
+      "id": "7",
+      "title": "How we built Intelligent UI in ChatGPT",
+      "url": "https://openai.com/index/how-we-built-intelligent-ui"
+    },
+    {
+      "id": "8",
+      "title": "Getting the most out of Opus 5.6",
+      "url": "https://claude.dev/blog/getting-the-most-out-of-opus-5-6"
+    },
+    {
+      "id": "9",
+      "title": "Pi Changelog",
+      "url": "https://pi.dev/changelog"
+    },
+    {
+      "id": "10",
+      "title": "OpenCode Changelog",
+      "url": "https://opencode.ai/changelog"
+    },
+    {
+      "id": "11",
+      "title": "Orca Changelog",
+      "url": "https://orca.dev/changelog"
+    },
+    {
+      "id": "12",
+      "title": "Boris Cherny：当软件开发快过规划",
+      "url": "https://borischerny.com/ai/2026/12/21/software-singularity.html"
+    }
+  ],
+  "url": "/zh-hans/issues/004/",
+  "revision": "584987b25f3c38bc458f068fbcb2c3386cc14f397e3996ac3fc7f8095c5cc76f"
+}

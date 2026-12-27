@@ -6,7 +6,7 @@ const archive = issues.slice(1);
 function excerpt(markdown: string) {
   const paragraphs = markdown.split("\n\n");
   const text = paragraphs.find((p) => p.length > 65) ?? paragraphs[0];
-  return text.replace(/\*\*|`/g, "");
+  return text.replace(/<sup>(?:\[\d+\])+<\/sup>|\*\*|`/g, "");
 }
 ---
 
