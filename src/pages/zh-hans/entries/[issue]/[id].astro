@@ -40,7 +40,10 @@ const description =
       <h2 id="source-title">原文</h2>
       {entry.sources.map((source) => (
         <p>
-          <a href={source.url}>{source.title} ↗</a>
+          <a href={source.url}>
+            {markdown.includes("<sup>") && `[${source.id}] `}
+            {source.title} ↗
+          </a>
         </p>
       ))}
     </section>
